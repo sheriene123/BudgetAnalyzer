@@ -1,5 +1,7 @@
 
-from flask import Flask, render_template, request, redirect, session, flash, url_for, jsonify, g
+from flask import Flask, render_template, request, redirect, session, flash, url_for, jsonify, g, make_response
+import csv
+import io
 import sqlite3
 import os
 from datetime import date, timedelta
@@ -11,6 +13,14 @@ from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from pipeline import process_transaction, TransactionError, read_pipeline_logs, log_pipeline
 from services.currency_service import get_exchange_rate, CurrencyAPIError
+
+
+INCOME_CATEGORIES = {"Salary", "Allowance", "Freelance", "Business", "Other"}
+EXPENSE_CATEGORIES = {
+    "Food & Dining", "Transportation", "Utilities", "Shopping",
+    "Education", "Health", "Other"
+}
+MAX_CSV_BYTES = 2 * 1024 * 1024
 
 
 app = Flask(__name__)
@@ -180,6 +190,16 @@ def create_table():
             category TEXT NOT NULL,
             amount REAL NOT NULL,
             month TEXT NOT NULL
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS monthly_limits (
+            user_id INTEGER NOT NULL,
+            month TEXT NOT NULL,
+            amount REAL NOT NULL,
+            PRIMARY KEY (user_id, month),
+            FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
 
@@ -996,6 +1016,40 @@ def budget():
 
     if request.method == "POST":
 
+        if request.form.get("action") == "overall_limit":
+            try:
+                amount = float(request.form["amount"])
+                month = request.form["month"]
+                if not math.isfinite(amount) or amount <= 0:
+                    raise ValueError()
+                if len(month) != 7 or date.fromisoformat(month + "-01").strftime("%Y-%m") != month:
+                    raise ValueError()
+            except (KeyError, TypeError, ValueError):
+                conn.close()
+                flash("Enter a valid monthly limit and month.")
+                return redirect(url_for("budget", month=selected_month))
+
+            existing_limit = conn.execute(
+                """SELECT amount FROM monthly_limits
+                WHERE user_id = ? AND month = ?""",
+                (user_id, month)
+            ).fetchone()
+            if existing_limit:
+                conn.execute(
+                    "UPDATE monthly_limits SET amount = ? WHERE user_id = ? AND month = ?",
+                    (amount, user_id, month)
+                )
+            else:
+                conn.execute(
+                    """INSERT INTO monthly_limits (user_id, month, amount)
+                    VALUES (?, ?, ?)""",
+                    (user_id, month, amount)
+                )
+            conn.commit()
+            conn.close()
+            flash("Overall monthly spending limit saved.")
+            return redirect(url_for("budget", month=month))
+
         category = request.form["category"]
         amount = float(request.form["amount"])
         month = request.form["month"]
@@ -1024,6 +1078,13 @@ def budget():
         "SELECT SUM(amount) FROM budget WHERE user_id = ? AND month = ?",
         (user_id, selected_month)
     ).fetchone()[0] or 0
+
+    overall_limit_row = conn.execute(
+        """SELECT amount FROM monthly_limits
+        WHERE user_id = ? AND month = ?""",
+        (user_id, selected_month)
+    ).fetchone()
+    overall_limit = overall_limit_row[0] if overall_limit_row else 0
 
     # Total Expenses
     total_spent = conn.execute(
@@ -1096,7 +1157,12 @@ def budget():
         selected_month=selected_month,
         month_label=month_label,
         budget_percentage=budget_percentage,
-        category_budgets=category_budgets
+        category_budgets=category_budgets,
+        overall_limit=overall_limit,
+        overall_remaining=overall_limit - total_spent,
+        overall_percentage=(total_spent / overall_limit * 100) if overall_limit else 0,
+        overall_warning=(overall_limit > 0 and total_spent >= overall_limit * 0.8 and total_spent < overall_limit),
+        overall_exceeded=(overall_limit > 0 and total_spent >= overall_limit)
     )
 
 
@@ -1261,6 +1327,146 @@ def reports():
         category_labels=category_labels,
         category_amounts=category_amounts
     )
+
+
+@app.route("/reports/import", methods=["POST"])
+def import_transactions_csv():
+
+    transaction_type = request.form.get("transaction_type", "")
+    file = request.files.get("file")
+    if transaction_type not in ("income", "expenses"):
+        flash("Choose whether this CSV contains income or expenses.", "csv_error")
+        return redirect(url_for("reports"))
+    if not file or not file.filename or not file.filename.lower().endswith(".csv"):
+        flash("Choose a CSV file to import.", "csv_error")
+        return redirect(url_for("reports"))
+
+    raw_data = file.stream.read(MAX_CSV_BYTES + 1)
+    if not raw_data or len(raw_data) > MAX_CSV_BYTES:
+        flash("CSV file is empty or exceeds the 2 MB size limit.", "csv_error")
+        return redirect(url_for("reports"))
+
+    try:
+        text_data = raw_data.decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(text_data, newline=""))
+    except (UnicodeDecodeError, csv.Error):
+        flash("CSV must be valid UTF-8 text.", "csv_error")
+        return redirect(url_for("reports"))
+
+    label_field = "source" if transaction_type == "income" else "name"
+    required_columns = {label_field, "amount", "category", "date"}
+    if not reader.fieldnames or len(reader.fieldnames) != len(set(reader.fieldnames)) or not required_columns.issubset(set(reader.fieldnames)):
+        flash(
+            "CSV columns must include: "
+            + ", ".join((label_field, "amount", "category", "date")),
+            "csv_error"
+        )
+        return redirect(url_for("reports"))
+
+    categories = INCOME_CATEGORIES if transaction_type == "income" else EXPENSE_CATEGORIES
+    table = transaction_type
+    user_id = session["user_id"]
+    conn = connect_db()
+    existing_rows = conn.execute(
+        f"SELECT {'source' if table == 'income' else 'name'}, amount, category, date "
+        f"FROM {table} WHERE user_id = ?",
+        (user_id,)
+    ).fetchall()
+    seen = {
+        (row[0].strip().casefold(), round(float(row[1]), 2),
+         row[2].strip().casefold(), row[3].strip())
+        for row in existing_rows
+    }
+    imported = 0
+    rejected = []
+
+    try:
+        for row_number, row in enumerate(reader, start=2):
+            if None in row or any(value is None for value in row.values()):
+                rejected.append(f"Row {row_number}: malformed row or missing field.")
+                continue
+            name = (row.get(label_field) or "").strip()
+            category = (row.get("category") or "").strip()
+            transaction_date = (row.get("date") or "").strip()
+            try:
+                amount = float((row.get("amount") or "").strip())
+                if not math.isfinite(amount) or amount <= 0:
+                    raise ValueError("amount must be a finite number greater than zero")
+                if round(amount, 2) <= 0:
+                    raise ValueError("amount must be at least 0.01 after currency rounding")
+            except (TypeError, ValueError) as error:
+                rejected.append(f"Row {row_number}: invalid amount ({error}).")
+                continue
+            try:
+                if len(transaction_date) != 10 or date.fromisoformat(transaction_date).isoformat() != transaction_date:
+                    raise ValueError()
+            except ValueError:
+                rejected.append(f"Row {row_number}: date must use YYYY-MM-DD format.")
+                continue
+            if not name:
+                rejected.append(f"Row {row_number}: {label_field} is required.")
+                continue
+            if category not in categories:
+                rejected.append(f"Row {row_number}: unsupported {transaction_type} category '{category}'.")
+                continue
+
+            duplicate_key = (name.casefold(), round(amount, 2), category.casefold(), transaction_date)
+            if duplicate_key in seen:
+                rejected.append(f"Row {row_number}: duplicate transaction.")
+                continue
+            try:
+                process_transaction(
+                    name, amount, category, transaction_date,
+                    connection=conn, table=table, user_id=user_id
+                )
+                seen.add(duplicate_key)
+                imported += 1
+            except (TransactionError, ValueError, TypeError, sqlite3.Error) as error:
+                conn.rollback()
+                rejected.append(f"Row {row_number}: {error}")
+    except csv.Error as error:
+        rejected.append(f"CSV parsing error: {error}")
+    finally:
+        conn.close()
+
+    flash(f"CSV import complete: {imported} imported, {len(rejected)} rejected.", "csv_summary")
+    for error in rejected:
+        flash(error, "csv_error")
+    return redirect(url_for("reports"))
+
+
+@app.route("/reports/export/<transaction_type>")
+def export_transactions_csv(transaction_type):
+
+    if transaction_type not in ("income", "expenses"):
+        return "Unknown export type.", 404
+
+    conn = connect_db()
+    user_id = session["user_id"]
+    if transaction_type == "income":
+        rows = conn.execute(
+            """SELECT source, amount, category, date FROM income
+            WHERE user_id = ? ORDER BY date, id""",
+            (user_id,)
+        ).fetchall()
+        headers = ("source", "amount", "category", "date")
+    else:
+        rows = conn.execute(
+            """SELECT name, amount, category, date FROM expenses
+            WHERE user_id = ? ORDER BY date, id""",
+            (user_id,)
+        ).fetchall()
+        headers = ("name", "amount", "category", "date")
+    conn.close()
+
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(headers)
+    writer.writerows(rows)
+    response = make_response(output.getvalue())
+    response.headers["Content-Type"] = "text/csv; charset=utf-8"
+    response.headers["Content-Disposition"] = f"attachment; filename=mybudget_{transaction_type}.csv"
+    return response
 
 
 # REST API: Income, Expenses, and Budget

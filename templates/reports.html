@@ -34,6 +34,12 @@
 
     <div class="main-content report-page">
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="report-import-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
         <!-- Header -->
         <header class="report-header">
             <div>
@@ -59,6 +65,27 @@
         <p class="report-month">
             Monthly Financial Summary · {{ month_label }}
         </p>
+
+        <section class="report-data-tools">
+            <div>
+                <h2>CSV Import &amp; Export</h2>
+                <p>Import validated income or expense transactions, or download your own records.</p>
+            </div>
+            <form action="{{ url_for('import_transactions_csv') }}" method="POST" enctype="multipart/form-data" class="report-import-form">
+                <label for="transaction-type">Import as</label>
+                <select id="transaction-type" name="transaction_type" required>
+                    <option value="income">Income</option>
+                    <option value="expenses">Expenses</option>
+                </select>
+                <input type="file" name="file" accept=".csv,text/csv" required>
+                <button type="submit" class="primary-btn">Import CSV</button>
+                <small>Income columns: source, amount, category, date. Expense columns: name, amount, category, date.</small>
+            </form>
+            <div class="report-export-actions">
+                <a class="primary-btn" href="{{ url_for('export_transactions_csv', transaction_type='income') }}">Export Income CSV</a>
+                <a class="primary-btn" href="{{ url_for('export_transactions_csv', transaction_type='expenses') }}">Export Expenses CSV</a>
+            </div>
+        </section>
 
         <!-- Summary Cards -->
         <section class="report-summary">
