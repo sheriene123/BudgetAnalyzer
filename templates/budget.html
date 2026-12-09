@@ -33,6 +33,11 @@
 
 <div class="main-content">
 
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
         <!-- Header and Month Filter -->
         <header class="budget-page-header">
@@ -101,6 +106,50 @@
 
             </div>
 
+        </section>
+
+        <!-- Overall Monthly Spending Limit -->
+        <section class="transactions budget-section overall-limit-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Overall Monthly Spending Limit</h2>
+                    <p class="section-description">{{ month_label }} · applies to all expense categories</p>
+                </div>
+            </div>
+
+            <form action="/budget" method="POST" class="overall-limit-form">
+                <input type="hidden" name="action" value="overall_limit">
+                <div class="form-group">
+                    <label for="overall-limit-amount">Monthly limit (PHP)</label>
+                    <input id="overall-limit-amount" type="number" name="amount" min="0.01" step="0.01" value="{{ overall_limit if overall_limit else '' }}" placeholder="Enter overall limit" required>
+                </div>
+                <div class="form-group">
+                    <label for="overall-limit-month">Month</label>
+                    <input id="overall-limit-month" type="month" name="month" value="{{ selected_month }}" required>
+                </div>
+                <button type="submit" class="primary-btn">Save Monthly Limit</button>
+            </form>
+
+            {% if overall_limit > 0 %}
+                <div class="overall-limit-progress {% if overall_exceeded %}exceeded{% elif overall_warning %}warning{% endif %}">
+                    {% if overall_exceeded %}
+                        <strong>Budget limit exceeded.</strong>
+                    {% elif overall_warning %}
+                        <strong>Warning: at least 80% of your monthly limit has been used.</strong>
+                    {% else %}
+                        <strong>Monthly spending is within the warning threshold.</strong>
+                    {% endif %}
+                    <div class="overall-limit-stats">
+                        <span>Spent: ₱{{ "%.2f"|format(total_spent) }}</span>
+                        <span>Limit: ₱{{ "%.2f"|format(overall_limit) }}</span>
+                        <span>Remaining: ₱{{ "%.2f"|format(overall_remaining) }}</span>
+                        <span>{{ "%.1f"|format(overall_percentage) }}% used</span>
+                    </div>
+                    <progress class="budget-meter" value="{{ [overall_percentage, 100]|min }}" max="100"></progress>
+                </div>
+            {% else %}
+                <p class="progress-note">No overall limit is set for {{ month_label }}.</p>
+            {% endif %}
         </section>
 
         <!-- Set Monthly Budget -->
