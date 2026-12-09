@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | System Architecture</title>
+    <style>
+/* SYSTEM ARCHITECTURE PAGE */
+.architecture-page { max-width: 1500px; }
+.architecture-header { margin-bottom: 22px; }
+.architecture-eyebrow { color: #294cdb !important; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 8px; }
+.architecture-header h1 { color: #17243a; font-size: 34px; margin-bottom: 8px; }
+.architecture-header p:last-child, .architecture-muted { color: #718096; line-height: 1.6; }
+.architecture-panel { min-width: 0; padding: 24px; margin-bottom: 20px; background: #fff; border: 1px solid #e6eaf0; border-radius: 16px; box-shadow: 0 4px 18px rgba(20,35,60,.03); }
+.architecture-panel h2 { color: #17243a; font-size: 19px; margin-bottom: 8px; }
+.architecture-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.architecture-section-heading p { color: #8792a3; font-size: 14px; }
+.architecture-legend { display: flex; flex-wrap: wrap; gap: 12px; color: #526078; font-size: 12px; }
+.architecture-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.status-dot.live { background: #15945b; }.status-dot.inactive { background: #8792a3; }.status-dot.simulated { background: #d79a20; }.status-dot.planned { background: #7860c8; }
+.architecture-stack { max-width: 920px; margin: auto; }
+.architecture-node { display: flex; align-items: center; gap: 15px; padding: 16px; border: 1px solid #e8edf4; border-radius: 12px; background: #fbfcfe; }
+.architecture-node h3, .architecture-external h3 { color: #17243a; font-size: 16px; margin-bottom: 5px; }
+.architecture-node p, .architecture-external p { color: #718096; font-size: 14px; line-height: 1.5; }
+.architecture-node > div { flex: 1; min-width: 0; }
+.architecture-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; background: #eaf0ff; color: #294cdb; font-size: 13px; font-weight: 700; border-radius: 11px; }
+.architecture-status { white-space: nowrap; padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.architecture-status.live { color: #14764e; background: #e6f7ef; }.architecture-status.inactive { color: #59677c; background: #edf0f5; }.architecture-status.planned { color: #674db0; background: #f0ebff; }
+.architecture-connector { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; color: #8792a3; font-size: 11px; text-align: center; }
+.architecture-connector b { color: #294cdb; font-size: 19px; }
+.architecture-external { max-width: 920px; margin: 20px auto 0; padding: 17px; border: 1px dashed #b9c7e7; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.architecture-external > div { display: flex; align-items: center; gap: 13px; }
+.architecture-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+.architecture-grid .architecture-panel { margin-bottom: 0; }
+.pipeline-stages, .flow-line, .deployment-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.pipeline-stages span, .flow-line span, .deployment-flow span { padding: 9px 11px; color: #263b5e; background: #f0f4fb; border: 1px solid #e2e9f4; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.pipeline-stages b, .flow-line b, .deployment-flow b { color: #294cdb; }
+.architecture-details { margin: 15px 0 0; padding-left: 20px; color: #526078; line-height: 1.65; font-size: 14px; }
+.architecture-details li + li { margin-top: 9px; }.architecture-details code, .architecture-node code, .architecture-external code { overflow-wrap: anywhere; }
+.architecture-footnote { margin-top: 12px; color: #8792a3; font-size: 12px; }
+.flow-title { margin: 19px 0 7px; color: #263b5e; font-size: 14px; }
+.flow-line { gap: 6px; margin: 10px 0; }.flow-line span { font-weight: 500; }
+.deployment-notice { margin-top: 15px; display: flex; align-items: center; gap: 9px; color: #526078; font-size: 14px; }
+.architecture-note { margin-top: 20px; padding: 18px 20px; border-left: 4px solid #294cdb; border-radius: 8px; background: #eaf0ff; color: #34445c; line-height: 1.6; font-size: 14px; }
+.architecture-footer { margin-top: 16px; color: #8792a3; font-size: 12px; }
+@media (max-width: 900px) { .architecture-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+    .architecture-page { padding: 18px 12px; }
+    .architecture-header h1 { font-size: 27px; }
+    .architecture-panel { padding: 17px; }
+    .architecture-section-heading { flex-direction: column; }
+    .architecture-node { align-items: flex-start; flex-wrap: wrap; }
+    .architecture-node > div { flex-basis: calc(100% - 60px); }
+    .architecture-node .architecture-status { margin-left: 55px; }
+    .architecture-external { align-items: flex-start; flex-direction: column; }
+    .pipeline-stages, .flow-line, .deployment-flow { gap: 6px; }
+    .pipeline-stages span, .flow-line span, .deployment-flow span { font-size: 12px; }
+}
+
+@media (max-width: 560px) {
+    .sidebar {
+        width: 145px;
+        padding: 20px 10px;
+    }
+
+    .sidebar h2 {
+        font-size: 20px;
+    }
+
+    .main-content {
+        margin-left: 145px;
+        width: calc(100% - 145px);
+        padding: 15px;
+    }
+
+    .budget-form,
+    .edit-form {
+        grid-template-columns: 1fr;
+    }
+
+    .record-details {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* Recent Transactions */
+.recent-section {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    margin-top: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.recent-header h2 {
+    font-size: 20px;
+    color: #263247;
+    margin-bottom: 5px;
+}
+
+.chart-description {
+    color: #8792a3;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.dashboard-table th {
+    color: #8792a3;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 12px;
+    background: #f8f9fc;
+}
+
+.dashboard-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
+    color: #263247;
+}
+
+.transaction-name {
+    font-weight: 600;
+}
+
+.transaction-type {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.transaction-type.income {
+    background: #e6f7ef;
+    color: #15945b;
+}
+
+.transaction-type.expense {
+    background: #fff0ef;
+    color: #e05252;
+}
+
+.income-amount {
+    color: #15945b !important;
+    font-weight: 600;
+}
+
+.expense-amount {
+    color: #e05252 !important;
+    font-weight: 600;
+}
+
+.dashboard-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* INCOME PAGE DESIGN */
+
+.income-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.income-eyebrow {
+    color: #294cdb;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.income-page-header h1 {
+    font-size: 34px;
+    color: #17243a;
+    margin-bottom: 8px;
+}
+
+.income-page-header p {
+    color: #8792a3;
+}
+
+.income-month-filter input {
+    padding: 13px;
+    border: 1px solid #e0e5ed;
+    border-radius: 9px;
+    background: #fff;
+    color: #263247;
+    font-size: 14px;
+}
+
+/* Add Income Card */
+
+.income-panel,
+.income-records-panel {
+    background: #ffffff;
+    border: 1px solid #e9edf3;
+    border-radius: 16px;
+    padding: 25px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 18px rgba(20, 35, 60, 0.03);
+}
+
+.income-panel h2,
+.income-records-panel h2 {
+    color: #17243a;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.income-subtitle,
+.income-records-heading p {
+    color: #8792a3;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.income-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.income-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.income-field label,
+.income-edit-form label {
+    color: #17243a;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.income-field input,
+.income-field select,
+.income-edit-form input,
+.income-edit-form select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dfe4eb;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #263247;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.income-field input:focus,
+.income-field select:focus {
+    outline: none;
+    border-color: #294cdb;
+}
+
+.income-form-button {
+    grid-column: 1 / -1;
+}
+
+.income-form-button button {
+    background: #294cdb;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.income-form-button button:hover {
+    background: #203db5;
+}
+
+/* Income Records Table */
+
+.income-records-heading {
+    margin-bottom: 0;
+}
+
+.income-records-heading p {
+    margin-top: 5px;
+    margin-bottom: 22px;
+}
+
+.income-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.income-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.income-table th {
+    background: #f7f8fc;
+    color: #59677c;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 16px 14px;
+}
+
+.income-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #edf0f5;
+    color: #263247;
+    font-size: 14px;
+}
+
+.income-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.income-positive {
+    color: #07845b !important;
+    font-weight: 600;
+}
+
+.income-actions {
+    white-space: nowrap;
+}
+
+.income-edit-details {
+    display: inline-block;
+    position: relative;
+}
+
+.income-edit-details summary {
+    display: inline-block;
+    color: #294cdb;
+    cursor: pointer;
+    font-weight: 600;
+    margin-right: 14px;
+}
+
+.income-delete-form {
+    display: inline-block;
+}
+
+.income-delete-form button {
+    background: none;
+    border: none;
+    color: #a52c3b;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.income-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 220px;
+    padding: 15px;
+    margin-top: 10px;
+    background: #f7f8fc;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+}
+
+.income-edit-form button {
+    background: #294cdb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.income-empty {
+    text-align: center;
+    color: #8792a3;
+    padding: 35px;
+}
+
+@media (max-width: 900px) {
+    .income-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .income-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .income-form {
+        grid-template-columns: 1fr;
+    }
+}
+/* Expense Amount */
+.expense-negative {
+    color: #263247 !important;
+    font-weight: 600;
+}
+
+
+/* REPORTS PAGE */
+
+.report-page {
+    padding-bottom: 40px;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.report-eyebrow {
+    color: #3155d9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.report-header h1 {
+    margin-bottom: 5px;
+}
+
+.report-header p {
+    color: #718096;
+}
+
+.report-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-filter input {
+    padding: 12px;
+    border: 1px solid #e0e5ed;
+    border-radius: 10px;
+    background: white;
+}
+
+.report-month {
+    color: #526078;
+    margin-bottom: 18px;
+}
+
+.report-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.report-card,
+.report-panel,
+.report-table-panel {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 18px;
+    padding: 22px;
+}
+
+.report-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.report-card-top p {
+    color: #526078;
+}
+
+.report-card h2 {
+    font-size: 30px;
+    margin: 15px 0;
+    color: #17243a;
+}
+
+.report-description {
+    color: #8792a5;
+    font-size: 14px;
+}
+
+.report-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.income-icon {
+    background: #e5f6ef;
+    color: #16815c;
+}
+
+.expense-icon {
+    background: #fff0ef;
+    color: #c75c5c;
+}
+
+.savings-icon {
+    background: #eaf0ff;
+    color: #3155d9;
+}
+
+.report-charts {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.report-panel h2,
+.report-table-heading h2 {
+    color: #17243a;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.report-panel p,
+.report-table-heading p {
+    color: #8792a5;
+    font-size: 14px;
+}
+
+.report-chart-container {
+    height: 280px;
+    margin-top: 20px;
+}
+
+.report-donut-container {
+    height: 190px;
+    max-width: 240px;
+    margin: 15px auto;
+}
+
+.category-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.category-legend-item,
+.category-name {
+    display: flex;
+    align-items: center;
+}
+
+.category-legend-item {
+    justify-content: space-between;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.category-name {
+    gap: 9px;
+}
+
+.category-legend-item strong {
+    color: #17243a;
+}
+
+.category-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.report-table-panel {
+    padding: 0;
+    margin-bottom: 22px;
+    overflow: hidden;
+}
+
+.report-table-heading {
+    padding: 22px 24px;
+}
+
+.report-table-scroll {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.report-table th {
+    background: #f7f8fc;
+    color: #64748b;
+    font-weight: 500;
+    text-align: left;
+}
+
+.report-table th,
+.report-table td {
+    padding: 16px 24px;
+    border-top: 1px solid #edf0f4;
+}
+
+.report-table td {
+    color: #526078;
+}
+
+.report-table td:first-child {
+    color: #17243a;
+    font-weight: 500;
+}
+
+.income-amount {
+    color: #16815c !important;
+    font-weight: 600;
+}
+
+.expense-amount {
+    color: #c75c5c !important;
+    font-weight: 600;
+}
+
+.report-empty {
+    text-align: center;
+    color: #8792a5 !important;
+    padding: 25px !important;
+}
+
+@media (max-width: 900px) {
+    .report-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .report-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .report-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .report-filter {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* CURRENCY CONVERTER */
+
+.currency-card {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 18px;
+    padding: 25px;
+    max-width: 880px;
+    margin-top: 25px;
+}
+
+.currency-card h2 {
+    color: #17243a;
+    margin-bottom: 8px;
+}
+
+.currency-card > p {
+    color: #718096;
+    margin-bottom: 28px;
+}
+
+.currency-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.currency-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.currency-field label {
+    color: #17243a;
+    font-weight: 500;
+}
+
+.currency-field input,
+.currency-field select {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce2ea;
+    border-radius: 10px;
+    font-size: 15px;
+    background: white;
+}
+
+.currency-button {
+    width: 280px;
+    margin-top: 18px;
+    padding: 15px;
+    cursor: pointer;
+}
+
+.currency-result {
+    background: #edf2ff;
+    padding: 20px;
+    border-radius: 14px;
+    margin-top: 25px;
+}
+
+.currency-result p {
+    color: #526078;
+    margin-bottom: 8px;
+}
+
+.currency-result h2 {
+    color: #17243a;
+    font-size: 20px;
+}
+
+.currency-footer {
+    margin-top: 30px;
+    color: #8792a5;
+}
+
+@media (max-width: 700px) {
+    .currency-form {
+        grid-template-columns: 1fr;
+    }
+
+    .currency-button {
+        width: 100%;
+    }
+}
+
+
+/* ==========================================
+   PROFILE PAGE
+========================================== */
+
+.profile-page {
+    min-height: 100vh;
+    padding: 40px;
+    background: #f4f5fc;
+}
+
+.profile-header {
+    margin-bottom: 28px;
+}
+
+.profile-eyebrow {
+    color: #3155d9;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.profile-header h1 {
+    color: #17243a;
+    font-size: 36px;
+    margin-bottom: 5px;
+}
+
+.profile-header > p:last-child {
+    color: #68758a;
+    font-size: 16px;
+}
+
+.profile-flash {
+    max-width: 720px;
+    background: #e8f0ff;
+    color: #294675;
+    padding: 13px 18px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.profile-card {
+    max-width: 720px;
+    background: #ffffff;
+    padding: 32px;
+    border: 1px solid #e2e6ef;
+    border-radius: 22px;
+    box-shadow: 0 4px 15px rgba(20, 35, 60, 0.03);
+}
+
+.profile-card-heading {
+    margin-bottom: 25px;
+}
+
+.profile-card-heading h2 {
+    color: #17243a;
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.profile-card-heading p {
+    color: #7a8495;
+    font-size: 15px;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.profile-field label {
+    color: #263247;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.profile-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    border: 1px solid #dce1e9;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #263247;
+    font-size: 15px;
+    outline: none;
+}
+
+.profile-field input:focus {
+    border-color: #3155d9;
+    box-shadow: 0 0 0 3px rgba(49, 85, 217, 0.10);
+}
+
+.profile-divider {
+    height: 1px;
+    background: #e8ebf1;
+    margin: 8px 0;
+}
+
+.password-heading {
+    margin-bottom: 0;
+}
+
+.profile-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.profile-save-btn {
+    background: #3155d9;
+    color: white;
+    border: none;
+    border-radius: 11px;
+    padding: 15px 23px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-save-btn:hover {
+    background: #2445bd;
+}
+
+.profile-back-btn {
+    display: inline-block;
+    text-decoration: none;
+    color: #263247;
+    background: white;
+    border: 1px solid #dce1e9;
+    border-radius: 11px;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.profile-back-btn:hover {
+    background: #f5f7fb;
+}
+
+@media (max-width: 768px) {
+    .profile-page {
+        padding: 25px 18px;
+    }
+
+    .profile-header h1 {
+        font-size: 29px;
+    }
+
+    .profile-card {
+        padding: 22px;
+    }
+
+    .profile-buttons {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .profile-save-btn,
+    .profile-back-btn {
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.profile-header {
+    display: block;
+    margin-bottom: 28px;
+}
+
+.profile-header h1 {
+    font-size: 36px;
+    margin: 8px 0;
+}
+
+.profile-card {
+    width: 100%;
+    max-width: 1050px;
+    box-sizing: border-box;
+    padding: 35px;
+}
+
+/* Two-column form */
+.profile-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 25px;
+}
+
+/* Full-width sections */
+.profile-card-heading,
+.profile-divider,
+.profile-buttons {
+    grid-column: 1 / -1;
+}
+
+.profile-field {
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-field input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.profile-divider {
+    margin: 5px 0;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .profile-card {
+        padding: 22px;
+    }
+
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card-heading,
+    .profile-divider,
+    .profile-buttons {
+        grid-column: 1;
+    }
+}
+
+</style>
+</head>
+<body>
+<aside class="sidebar">
+    <h2>MyBudget.</h2>
+    <p class="menu-title">WORKSPACE</p>
+    <a href="/">▦ Dashboard</a>
+    <a href="/income">↗ Income</a>
+    <a href="/expenses">↘ Expenses</a>
+    <a href="/budget">▣ Budget</a>
+    <a href="/reports">▤ Reports</a>
+    <a href="/architecture" class="active" aria-current="page">⌘ Architecture</a>
+    <p class="menu-title">PERSONAL FINANCE</p>
+    <a href="/currency">⇄ Currency Converter</a>
+    <p class="menu-title">ACCOUNT</p>
+    <a href="/profile">♙ Account</a>
+    <a href="/logout">↪ Logout</a>
+</aside>
+
+<main class="main-content architecture-page">
+    <header class="architecture-header">
+        <div>
+            <p class="architecture-eyebrow">MYBUDGET · TECHNICAL OVERVIEW</p>
+            <h1>System Architecture</h1>
+            <p>A source-based view of the application, transaction flow, and deployment state.</p>
+        </div>
+    </header>
+
+    <section class="architecture-panel">
+        <div class="architecture-section-heading">
+            <div><h2>System layers</h2><p>Components and their current implementation status.</p></div>
+            <div class="architecture-legend" aria-label="Status legend">
+                <span><i class="status-dot live"></i>Live</span>
+                <span><i class="status-dot inactive"></i>Inactive</span>
+                <span><i class="status-dot simulated"></i>Simulated</span>
+                <span><i class="status-dot planned"></i>Planned</span>
+            </div>
+        </div>
+        <div class="architecture-stack">
+            <article class="architecture-node"><span class="architecture-icon">01</span><div><h3>Users</h3><p>Browser users interact with MyBudget through authenticated website sessions.</p></div><span class="architecture-status live">Live</span></article>
+            <div class="architecture-connector"><span>HTTPS in production · HTML over HTTP for local development</span><b>↓</b></div>
+            <article class="architecture-node"><span class="architecture-icon">02</span><div><h3>Hosting</h3><p>No hosting platform or live deployment is configured in this project.</p></div><span class="architecture-status planned">Planned</span></article>
+            <div class="architecture-connector"><span>HTTP request / rendered response</span><b>↓</b></div>
+            <article class="architecture-node"><span class="architecture-icon">03</span><div><h3>Frontend</h3><p>HTML, CSS, Jinja2 templates and Flask-rendered pages in <code>templates/</code>, styled by <code>static/style.css</code>.</p></div><span class="architecture-status live">Live</span></article>
+            <div class="architecture-connector"><span>Form fields · JSON API requests · response data</span><b>↓</b></div>
+            <article class="architecture-node"><span class="architecture-icon">04</span><div><h3>Backend</h3><p>Flask routes, session authentication, bearer-token REST API and application logic in <code>app.py</code>.</p></div><span class="architecture-status live">Live</span></article>
+            <div class="architecture-connector"><span>Transaction form submissions call the processing package</span><b>↓</b></div>
+            <article class="architecture-node"><span class="architecture-icon">05</span><div><h3>Processing</h3><p>The <code>pipeline/</code> package acquires, validates, cleans, processes and conditionally stores transactions.</p></div><span class="architecture-status live">Live</span></article>
+            <div class="architecture-connector"><span>Parameterized SQL statements via Python sqlite3</span><b>↓</b></div>
+            <article class="architecture-node"><span class="architecture-icon">06</span><div><h3>Data</h3><p>SQLite database file <code>budget.db</code> stores application records and API token hashes.</p></div><span class="architecture-status live">Live</span></article>
+        </div>
+        <div class="architecture-external">
+            <div><span class="architecture-icon">↔</span><div><h3>External service · Frankfurter Currency API</h3><p><code>services/currency_service.py</code> requests exchange rates over HTTPS and returns JSON rate data to the Flask route.</p></div></div>
+            <span class="architecture-status live">Live integration</span>
+        </div>
+    </section>
+
+    <section class="architecture-grid">
+        <article class="architecture-panel">
+            <h2>Transaction processing pipeline</h2>
+            <p class="architecture-muted"><code>pipeline/__init__.py</code> exposes <code>process_transaction()</code> as a backward-compatible wrapper around <code>run_pipeline()</code>.</p>
+            <div class="pipeline-stages"><span>Acquire</span><b>→</b><span>Validate</span><b>→</b><span>Clean</span><b>→</b><span>Process</span><b>→</b><span>Store*</span></div>
+            <ul class="architecture-details">
+                <li><code>pipeline/run.py</code> implements the five stages; Store runs only when a connection, table, and <code>user_id</code> are provided.</li>
+                <li><code>pipeline/pipeline_logger.py</code> records stage outcomes; <code>read_pipeline_logs()</code> reads <code>pipeline_logs.txt</code>.</li>
+                <li><code>run_batch_clean()</code> cleans transaction entries and removes duplicates. It is an available helper, not the normal single-form submission path. <span class="architecture-status inactive">Inactive in route flow</span></li>
+            </ul>
+            <p class="architecture-footnote">* Store is conditional on all three persistence arguments.</p>
+        </article>
+        <article class="architecture-panel">
+            <h2>Runtime flows</h2>
+            <h3 class="flow-title">Adding an expense</h3>
+            <div class="flow-line"><span>User</span><b>→</b><span>Flask <code>/expenses</code> route</span><b>→</b><span>Transaction pipeline</span><b>→</b><span>SQLite</span></div>
+            <p class="architecture-muted">The add form supplies the database connection, expenses table and current user ID, so Store runs.</p>
+            <h3 class="flow-title">Currency conversion</h3>
+            <div class="flow-line"><span>User</span><b>→</b><span>Currency UI → <code>/api/exchange-rate</code></span><b>→</b><span>Currency service</span><b>→</b><span>Frankfurter API</span><b>→</b><span>JSON rate → displayed result</span></div>
+            <p class="architecture-muted">The service makes an HTTPS request, parses the JSON rate response, and the UI displays the conversion result.</p>
+        </article>
+    </section>
+
+    <section class="architecture-grid">
+        <article class="architecture-panel">
+            <h2>Build &amp; deployment</h2>
+            <div class="deployment-flow"><span>Local Development</span><b>→</b><span>GitHub Repository</span><b>→</b><span>Hosting Platform</span><b>→</b><span>Live Application</span></div>
+            <p class="deployment-notice"><span class="architecture-status planned">Planned</span> Deployment is not configured. No hosting provider or live URL is represented here.</p>
+        </article>
+        <article class="architecture-panel">
+            <h2>Connectors &amp; data paths</h2>
+            <ul class="architecture-details">
+                <li><strong>HTTPS</strong> encrypts connections to external services and should be used for deployed browser traffic; local development is served by Flask on HTTP.</li>
+                <li><strong>JSON</strong> carries REST API request/response payloads and exchange-rate data.</li>
+                <li><strong>SQL</strong> is used by the application to query and update SQLite; it is not the browser-to-server connector.</li>
+            </ul>
+        </article>
+    </section>
+    <section class="architecture-note"><strong>Pipeline vs. direct database operations:</strong> Website income/expense additions use the five-stage pipeline. Editing calls the wrapper for cleaning/validation/processing, then directly updates SQLite; deletes and reads are direct queries. Budget operations and REST API CRUD use direct database queries. Pipeline logging on an operation does not mean it passed through all pipeline stages.</section>
+    <footer class="architecture-footer">Status reflects the source code in this repository; “Live” means implemented in the application, not that a public deployment is available.</footer>
+</main>
+</body>
+</html>

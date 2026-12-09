@@ -472,6 +472,59 @@ header p {
     }
 }
 
+/* SYSTEM ARCHITECTURE PAGE */
+.architecture-page { max-width: 1500px; }
+.architecture-header { margin-bottom: 22px; }
+.architecture-eyebrow { color: #294cdb !important; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 8px; }
+.architecture-header h1 { color: #17243a; font-size: 34px; margin-bottom: 8px; }
+.architecture-header p:last-child, .architecture-muted { color: #718096; line-height: 1.6; }
+.architecture-panel { min-width: 0; padding: 24px; margin-bottom: 20px; background: #fff; border: 1px solid #e6eaf0; border-radius: 16px; box-shadow: 0 4px 18px rgba(20,35,60,.03); }
+.architecture-panel h2 { color: #17243a; font-size: 19px; margin-bottom: 8px; }
+.architecture-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.architecture-section-heading p { color: #8792a3; font-size: 14px; }
+.architecture-legend { display: flex; flex-wrap: wrap; gap: 12px; color: #526078; font-size: 12px; }
+.architecture-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.status-dot.live { background: #15945b; }.status-dot.inactive { background: #8792a3; }.status-dot.simulated { background: #d79a20; }.status-dot.planned { background: #7860c8; }
+.architecture-stack { max-width: 920px; margin: auto; }
+.architecture-node { display: flex; align-items: center; gap: 15px; padding: 16px; border: 1px solid #e8edf4; border-radius: 12px; background: #fbfcfe; }
+.architecture-node h3, .architecture-external h3 { color: #17243a; font-size: 16px; margin-bottom: 5px; }
+.architecture-node p, .architecture-external p { color: #718096; font-size: 14px; line-height: 1.5; }
+.architecture-node > div { flex: 1; min-width: 0; }
+.architecture-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; background: #eaf0ff; color: #294cdb; font-size: 13px; font-weight: 700; border-radius: 11px; }
+.architecture-status { white-space: nowrap; padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.architecture-status.live { color: #14764e; background: #e6f7ef; }.architecture-status.inactive { color: #59677c; background: #edf0f5; }.architecture-status.planned { color: #674db0; background: #f0ebff; }
+.architecture-connector { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; color: #8792a3; font-size: 11px; text-align: center; }
+.architecture-connector b { color: #294cdb; font-size: 19px; }
+.architecture-external { max-width: 920px; margin: 20px auto 0; padding: 17px; border: 1px dashed #b9c7e7; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.architecture-external > div { display: flex; align-items: center; gap: 13px; }
+.architecture-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+.architecture-grid .architecture-panel { margin-bottom: 0; }
+.pipeline-stages, .flow-line, .deployment-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.pipeline-stages span, .flow-line span, .deployment-flow span { padding: 9px 11px; color: #263b5e; background: #f0f4fb; border: 1px solid #e2e9f4; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.pipeline-stages b, .flow-line b, .deployment-flow b { color: #294cdb; }
+.architecture-details { margin: 15px 0 0; padding-left: 20px; color: #526078; line-height: 1.65; font-size: 14px; }
+.architecture-details li + li { margin-top: 9px; }.architecture-details code, .architecture-node code, .architecture-external code { overflow-wrap: anywhere; }
+.architecture-footnote { margin-top: 12px; color: #8792a3; font-size: 12px; }
+.flow-title { margin: 19px 0 7px; color: #263b5e; font-size: 14px; }
+.flow-line { gap: 6px; margin: 10px 0; }.flow-line span { font-weight: 500; }
+.deployment-notice { margin-top: 15px; display: flex; align-items: center; gap: 9px; color: #526078; font-size: 14px; }
+.architecture-note { margin-top: 20px; padding: 18px 20px; border-left: 4px solid #294cdb; border-radius: 8px; background: #eaf0ff; color: #34445c; line-height: 1.6; font-size: 14px; }
+.architecture-footer { margin-top: 16px; color: #8792a3; font-size: 12px; }
+@media (max-width: 900px) { .architecture-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+    .architecture-page { padding: 18px 12px; }
+    .architecture-header h1 { font-size: 27px; }
+    .architecture-panel { padding: 17px; }
+    .architecture-section-heading { flex-direction: column; }
+    .architecture-node { align-items: flex-start; flex-wrap: wrap; }
+    .architecture-node > div { flex-basis: calc(100% - 60px); }
+    .architecture-node .architecture-status { margin-left: 55px; }
+    .architecture-external { align-items: flex-start; flex-direction: column; }
+    .pipeline-stages, .flow-line, .deployment-flow { gap: 6px; }
+    .pipeline-stages span, .flow-line span, .deployment-flow span { font-size: 12px; }
+}
+
 @media (max-width: 560px) {
     .sidebar {
         width: 145px;

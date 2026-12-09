@@ -14,8 +14,7 @@ from services.currency_service import get_exchange_rate, CurrencyAPIError
 
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
-
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
 
 
 # OOP: TRANSACTION CLASS
@@ -1533,6 +1532,12 @@ def exchange_rate():
 
 
 # Pipeline Logs Page
+@app.route("/architecture")
+def architecture():
+
+    return render_template("architecture.html")
+
+
 @app.route("/pipeline-logs")
 def pipeline_logs():
 
