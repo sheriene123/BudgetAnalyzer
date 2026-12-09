@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+   <!-- Sidebar -->
+<div class="sidebar">
+    <h2>MyBudget.</h2>
+
+    <p class="menu-title">WORKSPACE</p>
+
+    <a href="/" class="active">▦ Dashboard</a>
+    <a href="/income">↗ Income</a>
+    <a href="/expenses">↘ Expenses</a>
+    <a href="/budget">▣ Budget</a>
+    <a href="/reports">▥ Reports</a>
+
+    <p class="menu-title">PERSONAL FINANCE</p>
+    <a href="/currency">⇄ Currency Converter</a>
+
+   <p class="menu-title">ACCOUNT</p>
+<a href="/profile">♙ {{ session['user_name'] }}</a>
+<a href="{{ url_for('logout') }}">↪ Logout</a>
+</div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <header>
+            <div>
+                <p class="overview-label">FINANCIAL OVERVIEW</p>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your financial overview.</p>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="summary dashboard-summary">
+
+            <div class="card income-card">
+                <p>Total Income</p>
+                <h2>₱{{ "%.2f"|format(total_income) }}</h2>
+                <span>Money received</span>
+            </div>
+
+            <div class="card expense-card">
+                <p>Total Expenses</p>
+                <h2>₱{{ "%.2f"|format(total_expenses) }}</h2>
+                <span>Money spent</span>
+            </div>
+
+            <div class="card balance-card">
+                <p>Current Balance</p>
+                <h2>₱{{ "%.2f"|format(balance) }}</h2>
+                <span>Income minus expenses</span>
+            </div>
+
+        </div>
+
+        <!-- Charts -->
+        <div class="dashboard-charts">
+
+            <section class="transactions chart-section">
+                <h2>Income vs. Expenses</h2>
+                <p class="chart-description">
+                    Cash flow over the last 6 months
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </section>
+
+            <section class="transactions chart-section">
+                <h2>Spending Summary</h2>
+                <p class="chart-description">
+                    Expenses grouped by name
+                </p>
+
+                <div class="chart-container doughnut-container">
+                    <canvas id="spendingChart"></canvas>
+                </div>
+            </section>
+
+        </div>
+
+    <!-- Recent Transactions -->
+<section class="transactions recent-section">
+
+    <div class="recent-header">
+        <div>
+            <h2>Recent Transactions</h2>
+            <p class="chart-description">
+                Your latest income and expenses
+            </p>
+        </div>
+    </div>
+
+    {% if recent_transactions %}
+    <div class="table-wrapper">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Transaction</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in recent_transactions %}
+                <tr>
+                    <td class="transaction-name">{{ item[0] }}</td>
+
+                    <td>
+                        <span class="transaction-type {{ item[3]|lower }}">
+                            {{ item[3] }}
+                        </span>
+                    </td>
+
+                    <td>{{ item[2] }}</td>
+
+                    <td class="transaction-amount {{ item[3]|lower }}-amount">
+                        {% if item[3] == "Income" %}+{% else %}-{% endif %}
+                        ₱{{ "%.2f"|format(item[1]) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <p class="empty">No transactions yet.</p>
+    {% endif %}
+
+</section>
+
+  <!-- Chart Data -->
+<script type="application/json" id="chart-data">
+{
+    "chart_labels": {{ chart_labels | tojson }},
+    "monthly_income": {{ monthly_income | tojson }},
+    "monthly_expenses": {{ monthly_expenses | tojson }},
+    "expense_names": {{ expense_names | tojson }},
+    "expense_amounts": {{ expense_amounts | tojson }}
+}
+</script>
+
+<!-- Charts Script -->
+<script>
+    const chartData = JSON.parse(
+        document.getElementById("chart-data").textContent
+    );
+
+    const chartLabels = chartData.chart_labels;
+    const incomeValues = chartData.monthly_income;
+    const expenseValues = chartData.monthly_expenses;
+    const expenseNames = chartData.expense_names;
+    const expenseAmounts = chartData.expense_amounts;
+
+        // Income vs Expenses Chart
+        new Chart(document.getElementById("incomeExpenseChart"), {
+
+            type: "bar",
+
+            data: {
+                labels: chartLabels,
+
+                datasets: [
+                    {
+                        label: "Income",
+                        data: incomeValues,
+                        backgroundColor: "#294cdb",
+                        borderRadius: 5
+                    },
+                    {
+                        label: "Expenses",
+                        data: expenseValues,
+                        backgroundColor: "#9aaff0",
+                        borderRadius: 5
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "top"
+                    }
+                }
+            }
+
+        });
+
+
+        // Spending Summary Chart
+        new Chart(document.getElementById("spendingChart"), {
+
+            type: "doughnut",
+
+            data: {
+                labels: expenseNames,
+
+                datasets: [{
+                    data: expenseAmounts,
+
+                    backgroundColor: [
+                        "#294cdb",
+                        "#5879e8",
+                        "#8ca4ef",
+                        "#b2c3f5",
+                        "#d5defb"
+                    ],
+
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

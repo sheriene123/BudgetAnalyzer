@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Income</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>MyBudget.</h2>
+
+    <p class="menu-title">WORKSPACE</p>
+
+    <a href="/">▦ Dashboard</a>
+    <a href="/income" class="active">↗ Income</a>
+    <a href="/expenses">↘ Expenses</a>
+    <a href="/budget">▣ Budget</a>
+    <a href="/reports">▥ Reports</a>
+
+    <p class="menu-title">PERSONAL FINANCE</p>
+    <a href="/currency">⇄ Currency Converter</a>
+
+    <p class="menu-title">ACCOUNT</p>
+    <a href="/profile">♙ {{ session['user_name'] }}</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+</div>
+
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Page Header -->
+        <header class="income-page-header">
+            <div>
+                <p class="income-eyebrow">MYBUDGET WORKSPACE</p>
+                <h1>Income</h1>
+                <p>Track the money you receive.</p>
+            </div>
+
+            <form action="/income" method="GET" class="income-month-filter">
+                <input
+                    type="month"
+                    name="month"
+                    value="{{ selected_month }}"
+                    onchange="this.form.submit()"
+                >
+            </form>
+        </header>
+
+        <!-- Add Income Form -->
+        <section class="income-panel">
+            <h2>Add income</h2>
+            <p class="income-subtitle">Enter the details of your transaction.</p>
+
+            <form action="/income" method="POST" class="income-form">
+
+                <div class="income-field">
+                    <label>Income source</label>
+                    <input
+                        type="text"
+                        name="source"
+                        placeholder="e.g. Work"
+                        required
+                    >
+                </div>
+
+                <div class="income-field">
+                    <label>Amount (₱)</label>
+                    <input
+                        type="number"
+                        name="amount"
+                        placeholder="0.00"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="income-field">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="Salary">Salary</option>
+                        <option value="Allowance">Allowance</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Business">Business</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="income-field">
+                    <label>Date</label>
+                    <input type="date" name="date" value="{{ today_date }}" required>
+                </div>
+
+                <div class="income-form-button">
+                    <button type="submit">Save transaction</button>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- Income Records -->
+        <section class="income-records-panel">
+
+            <div class="income-records-heading">
+                <div>
+                    <h2>Income Records</h2>
+                    <p>{{ month_label }}</p>
+                </div>
+            </div>
+
+            {% if records %}
+            <div class="income-table-wrapper">
+                <table class="income-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record[1] }}</td>
+                            <td>{{ record[4] }}</td>
+                            <td>{{ record[3] }}</td>
+                            <td class="income-positive">
+                                +₱{{ "%.2f"|format(record[2]) }}
+                            </td>
+                            <td class="income-actions">
+                                <details class="income-edit-details">
+                                    <summary>Edit</summary>
+
+                                    <form
+                                        action="/edit_income/{{ record[0] }}"
+                                        method="POST"
+                                        class="income-edit-form"
+                                    >
+                                        <label>Income source</label>
+                                        <input
+                                            type="text"
+                                            name="source"
+                                            value="{{ record[1] }}"
+                                            required
+                                        >
+
+                                        <label>Amount (₱)</label>
+                                        <input
+                                            type="number"
+                                            name="amount"
+                                            value="{{ record[2] }}"
+                                            min="0.01"
+                                            step="0.01"
+                                            required
+                                        >
+
+                                        <label>Category</label>
+                                        <select name="category" required>
+                                            <option value="Salary" {% if record[4] == "Salary" %}selected{% endif %}>Salary</option>
+                                            <option value="Allowance" {% if record[4] == "Allowance" %}selected{% endif %}>Allowance</option>
+                                            <option value="Freelance" {% if record[4] == "Freelance" %}selected{% endif %}>Freelance</option>
+                                            <option value="Business" {% if record[4] == "Business" %}selected{% endif %}>Business</option>
+                                            <option value="Other" {% if record[4] == "Other" %}selected{% endif %}>Other</option>
+                                        </select>
+
+                                        <label>Date</label>
+                                        <input
+                                            type="date"
+                                            name="date"
+                                            value="{{ record[3] }}"
+                                            required
+                                        >
+
+                                        <button type="submit">Save changes</button>
+                                    </form>
+                                </details>
+
+                                <form
+                                    action="/delete_income/{{ record[0] }}"
+                                    method="POST"
+                                    class="income-delete-form"
+                                    onsubmit="return confirm('Are you sure you want to delete this income record?');"
+                                >
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <p class="income-empty">No income records for {{ month_label }}.</p>
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Budget</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>MyBudget.</h2>
+
+    <p class="menu-title">WORKSPACE</p>
+
+    <a href="/">▦ Dashboard</a>
+    <a href="/income">↗ Income</a>
+    <a href="/expenses">↘ Expenses</a>
+    <a href="/budget" class="active">▣ Budget</a>
+    <a href="/reports">▥ Reports</a>
+
+    <p class="menu-title">PERSONAL FINANCE</p>
+    <a href="/currency">⇄ Currency Converter</a>
+
+    <p class="menu-title">ACCOUNT</p>
+    <a href="/profile">♙ {{ session['user_name'] }}</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+
+</div>
+
+<div class="main-content">
+
+
+        <!-- Header and Month Filter -->
+        <header class="budget-page-header">
+            <div>
+                <h1>Budget</h1>
+                <p>Set and manage your monthly budget.</p>
+            </div>
+
+            <form action="/budget" method="GET" class="income-month-filter">
+                <input
+                    type="month"
+                    name="month"
+                    value="{{ selected_month }}"
+                    onchange="this.form.submit()"
+                >
+            </form>
+        </header>
+
+        <!-- Budget Summary -->
+        <section class="transactions budget-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Budget Summary</h2>
+                    <p class="current-month">{{ month_label }}</p>
+                </div>
+            </div>
+
+            <div class="budget-summary">
+
+                <div class="budget-card">
+                    <p>Total Budget</p>
+                    <h2>₱{{ "%.2f"|format(total_budget) }}</h2>
+                </div>
+
+                <div class="budget-card">
+                    <p>Total Spent</p>
+                    <h2>₱{{ "%.2f"|format(total_spent) }}</h2>
+                </div>
+
+                <div class="budget-card">
+                    <p>Remaining Budget</p>
+                    <h2>₱{{ "%.2f"|format(remaining_budget) }}</h2>
+                </div>
+
+            </div>
+
+            <!-- Overall Budget Progress -->
+            <div class="budget-progress">
+
+                <div class="progress-heading">
+                    <h3>Budget Progress</h3>
+                    <p>{{ "%.1f"|format(budget_percentage) }}%</p>
+                </div>
+
+                <progress
+                    class="budget-meter"
+                    value="{{ budget_percentage }}"
+                    max="100">
+                </progress>
+
+                <p class="progress-note">
+                    You have spent ₱{{ "%.2f"|format(total_spent) }}
+                    out of ₱{{ "%.2f"|format(total_budget) }}.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Set Monthly Budget -->
+        <section class="transactions budget-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Set Monthly Budget</h2>
+                    <p class="section-description">
+                        Create a budget for your selected category and month.
+                    </p>
+                </div>
+            </div>
+
+            <form action="/budget" method="POST" class="budget-form">
+
+                <div class="form-group">
+                    <label>Category</label>
+
+                    <select name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Education">Education</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Budget Amount (PHP)</label>
+
+                    <input
+                        type="number"
+                        name="amount"
+                        placeholder="Enter budget amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Month</label>
+
+                    <input
+                        type="month"
+                        name="month"
+                        value="{{ selected_month }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Save Budget
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Category Budgets -->
+        <section class="transactions budget-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Category Budgets</h2>
+                    <p class="section-description">
+                        Track your spending for each category.
+                    </p>
+                </div>
+            </div>
+
+            {% if category_budgets %}
+
+                <div class="category-budget-list">
+
+                    {% for item in category_budgets %}
+
+                        <div class="category-budget-item">
+
+                            <div class="category-budget-heading">
+                                <strong>{{ item.category }}</strong>
+
+                                <span>
+                                    ₱{{ "%.2f"|format(item.spent) }}
+                                    / ₱{{ "%.2f"|format(item.budget) }}
+                                </span>
+                            </div>
+
+                            <progress
+                                class="budget-meter"
+                                value="{{ item.percentage }}"
+                                max="100">
+                            </progress>
+
+                            <p class="progress-note">
+                                Remaining:
+                                ₱{{ "%.2f"|format(item.remaining) }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="empty">
+                    No category budgets for this month yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Budget Records -->
+        <section class="transactions budget-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Budget Records</h2>
+                    <p class="section-description">
+                        View and manage your saved budgets.
+                    </p>
+                </div>
+            </div>
+
+            {% if records %}
+
+                <div class="budget-record-list">
+
+                    {% for record in records %}
+
+                        <div class="budget-record">
+
+                            <div class="record-details">
+
+                                <div class="record-category">
+                                    <span class="category-dot"></span>
+                                    <strong>{{ record[1] }}</strong>
+                                </div>
+
+                                <p class="record-amount">
+                                    ₱{{ "%.2f"|format(record[2]) }}
+                                </p>
+
+                                <p class="record-month">
+                                    {{ record[3] }}
+                                </p>
+
+                            </div>
+
+                            <div class="budget-actions">
+
+                                <!-- Edit Budget -->
+                                <details class="edit-budget">
+
+                                    <summary class="edit-btn">
+                                        Edit
+                                    </summary>
+
+                                    <form
+                                        action="/edit_budget/{{ record[0] }}"
+                                        method="POST"
+                                        class="edit-form"
+                                    >
+
+                                        <div class="form-group">
+                                            <label>Category</label>
+
+                                            <select name="category" required>
+                                                <option value="Food & Dining" {% if record[1] == "Food & Dining" %}selected{% endif %}>Food & Dining</option>
+                                                <option value="Transportation" {% if record[1] == "Transportation" %}selected{% endif %}>Transportation</option>
+                                                <option value="Utilities" {% if record[1] == "Utilities" %}selected{% endif %}>Utilities</option>
+                                                <option value="Shopping" {% if record[1] == "Shopping" %}selected{% endif %}>Shopping</option>
+                                                <option value="Education" {% if record[1] == "Education" %}selected{% endif %}>Education</option>
+                                                <option value="Health" {% if record[1] == "Health" %}selected{% endif %}>Health</option>
+                                                <option value="Other" {% if record[1] == "Other" %}selected{% endif %}>Other</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Budget Amount (PHP)</label>
+
+                                            <input
+                                                type="number"
+                                                name="amount"
+                                                value="{{ record[2] }}"
+                                                min="0.01"
+                                                step="0.01"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Month</label>
+
+                                            <input
+                                                type="month"
+                                                name="month"
+                                                value="{{ record[3] }}"
+                                                required
+                                            >
+                                        </div>
+
+                                        <button type="submit" class="primary-btn">
+                                            Save Changes
+                                        </button>
+
+                                    </form>
+
+                                </details>
+
+                                <!-- Delete Budget -->
+                                <form
+                                    action="/delete_budget/{{ record[0] }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this budget?');"
+                                >
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="empty">
+                    No budget records for this month yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</body>
+</html>

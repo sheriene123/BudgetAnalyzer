@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Reports</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>MyBudget.</h2>
+
+    <p class="menu-title">WORKSPACE</p>
+
+    <a href="/">▦ Dashboard</a>
+    <a href="/income">↗ Income</a>
+    <a href="/expenses">↘ Expenses</a>
+    <a href="/budget">▣ Budget</a>
+    <a href="/reports" class="active">▥ Reports</a>
+
+    <p class="menu-title">PERSONAL FINANCE</p>
+    <a href="/currency">⇄ Currency Converter</a>
+
+    <p class="menu-title">ACCOUNT</p>
+    <a href="/profile">♙ {{ session['user_name'] }}</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+</div>
+
+
+    <div class="main-content report-page">
+
+        <!-- Header -->
+        <header class="report-header">
+            <div>
+                <p class="report-eyebrow">MYBUDGET WORKSPACE</p>
+                <h1>Reports</h1>
+                <p>Review your monthly financial activity.</p>
+            </div>
+
+            <form action="/reports" method="GET" class="report-filter">
+                <input
+                    type="month"
+                    name="month"
+                    value="{{ selected_month }}"
+                    required
+                >
+
+                <button type="submit" class="primary-btn">
+                    Generate Report
+                </button>
+            </form>
+        </header>
+
+        <p class="report-month">
+            Monthly Financial Summary · {{ month_label }}
+        </p>
+
+        <!-- Summary Cards -->
+        <section class="report-summary">
+
+            <div class="report-card">
+                <div class="report-card-top">
+                    <p>Total Income</p>
+                    <span class="report-icon income-icon">↗</span>
+                </div>
+                <h2>₱{{ "{:,.2f}".format(total_income) }}</h2>
+                <p class="report-description">Money received this month</p>
+            </div>
+
+            <div class="report-card">
+                <div class="report-card-top">
+                    <p>Total Expenses</p>
+                    <span class="report-icon expense-icon">↘</span>
+                </div>
+                <h2>₱{{ "{:,.2f}".format(total_expenses) }}</h2>
+                <p class="report-description">Money spent this month</p>
+            </div>
+
+            <div class="report-card">
+                <div class="report-card-top">
+                    <p>Net Savings</p>
+                    <span class="report-icon savings-icon">▣</span>
+                </div>
+                <h2>₱{{ "{:,.2f}".format(net_savings) }}</h2>
+                <p class="report-description">Income minus expenses</p>
+            </div>
+
+        </section>
+
+        <!-- Charts -->
+        <section class="report-charts">
+
+            <div class="report-panel income-expense-panel">
+                <div class="report-panel-heading">
+                    <div>
+                        <h2>Income vs. Expenses</h2>
+                        <p>Cash flow over the last 6 months</p>
+                    </div>
+                </div>
+
+                <div class="report-chart-container">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </div>
+
+            <div class="report-panel spending-panel">
+                <div>
+                    <h2>Spending Summary</h2>
+                    <p>Expenses by category</p>
+                </div>
+
+                <div class="report-donut-container">
+                    <canvas id="spendingChart"></canvas>
+                </div>
+
+                <div id="categoryLegend" class="category-legend"></div>
+            </div>
+
+        </section>
+
+        <!-- Income Records -->
+        <section class="report-table-panel">
+            <div class="report-table-heading">
+                <h2>Income Records</h2>
+                <p>{{ month_label }}</p>
+            </div>
+
+            <div class="report-table-scroll">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in income_records %}
+                        <tr>
+                            <td>{{ record[0] }}</td>
+                            <td>{{ record[1] }}</td>
+                            <td>{{ record[2] }}</td>
+                            <td class="income-amount">
+                                +₱{{ "{:,.2f}".format(record[3]) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="report-empty">
+                                No income records for this month.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Expense Records -->
+        <section class="report-table-panel">
+            <div class="report-table-heading">
+                <h2>Expense Records</h2>
+                <p>{{ month_label }}</p>
+            </div>
+
+            <div class="report-table-scroll">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in expense_records %}
+                        <tr>
+                            <td>{{ record[0] }}</td>
+                            <td>{{ record[1] }}</td>
+                            <td>{{ record[2] }}</td>
+                            <td class="expense-amount">
+                                -₱{{ "{:,.2f}".format(record[3]) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="report-empty">
+                                No expense records for this month.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Charts Script -->
+    <script>
+        const monthlyLabels = JSON.parse('{{ monthly_labels | tojson | safe }}');
+const incomeValues = JSON.parse('{{ monthly_income | tojson | safe }}');
+const expenseValues = JSON.parse('{{ monthly_expenses | tojson | safe }}');
+
+const categoryLabels = JSON.parse('{{ category_labels | tojson | safe }}');
+const categoryAmounts = JSON.parse('{{ category_amounts | tojson | safe }}');
+
+        // Income vs Expenses Chart
+        new Chart(document.getElementById("incomeExpenseChart"), {
+            type: "bar",
+            data: {
+                labels: monthlyLabels,
+                datasets: [
+                    {
+                        label: "Income",
+                        data: incomeValues,
+                        backgroundColor: "#3155d9",
+                        borderRadius: 5
+                    },
+                    {
+                        label: "Expenses",
+                        data: expenseValues,
+                        backgroundColor: "#9aaff0",
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "top",
+                        align: "end"
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return "₱" + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Spending Summary Chart
+        const categoryColors = [
+            "#3155d9",
+            "#5878e5",
+            "#8299ec",
+            "#aabaf4",
+            "#d0dafb",
+            "#e2e8ff",
+            "#718096"
+        ];
+
+        new Chart(document.getElementById("spendingChart"), {
+            type: "doughnut",
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    data: categoryAmounts,
+                    backgroundColor: categoryColors,
+                    borderWidth: 0,
+                    hoverOffset: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Category Legend
+        const totalSpent = categoryAmounts.reduce(
+            (total, amount) => total + amount, 0
+        );
+
+        const legendContainer = document.getElementById("categoryLegend");
+
+        if (categoryLabels.length === 0) {
+            legendContainer.innerHTML =
+                '<p class="report-empty">No expense data available.</p>';
+        } else {
+            categoryLabels.forEach((category, index) => {
+                const percentage = totalSpent > 0
+                    ? Math.round((categoryAmounts[index] / totalSpent) * 100)
+                    : 0;
+
+                const item = document.createElement("div");
+                item.className = "category-legend-item";
+
+                const name = document.createElement("span");
+                name.className = "category-name";
+
+                const dot = document.createElement("span");
+                dot.className = "category-dot";
+                dot.style.backgroundColor =
+                    categoryColors[index % categoryColors.length];
+
+                name.appendChild(dot);
+                name.appendChild(document.createTextNode(category));
+
+                const value = document.createElement("strong");
+                value.textContent = percentage + "%";
+
+                item.appendChild(name);
+                item.appendChild(value);
+                legendContainer.appendChild(item);
+            });
+        }
+    </script>
+
+</body>
+</html>

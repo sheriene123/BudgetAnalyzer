@@ -1,0 +1,43 @@
+test_all_resource_crud (test_api.FlaskApiTests.test_all_resource_crud) ... ok
+test_api_login_success_and_invalid_credentials (test_api.FlaskApiTests.test_api_login_success_and_invalid_credentials) ... ok
+test_exchange_rate_success_invalid_currency_and_service_failure (test_api.FlaskApiTests.test_exchange_rate_success_invalid_currency_and_service_failure) ... ok
+test_expired_token_is_rejected (test_api.FlaskApiTests.test_expired_token_is_rejected) ... ok
+test_invalid_payload_and_missing_record_responses (test_api.FlaskApiTests.test_invalid_payload_and_missing_record_responses) ... ok
+test_login_requires_json_credentials (test_api.FlaskApiTests.test_login_requires_json_credentials) ... ok
+test_resource_endpoints_reject_missing_and_invalid_tokens (test_api.FlaskApiTests.test_resource_endpoints_reject_missing_and_invalid_tokens) ... ok
+test_user_cannot_read_update_or_delete_another_users_record (test_api.FlaskApiTests.test_user_cannot_read_update_or_delete_another_users_record) ... ok
+test_http_error_becomes_currency_api_error (test_currency_service.CurrencyServiceTests.test_http_error_becomes_currency_api_error) ... ok
+test_identical_currencies_return_one_without_request (test_currency_service.CurrencyServiceTests.test_identical_currencies_return_one_without_request) ... ok
+test_missing_rate_becomes_currency_api_error (test_currency_service.CurrencyServiceTests.test_missing_rate_becomes_currency_api_error) ... ok
+test_successful_rate_response (test_currency_service.CurrencyServiceTests.test_successful_rate_response) ... ok
+test_empty_list_is_zero (test_models.RecursiveSumTests.test_empty_list_is_zero) ... ok
+test_index_at_list_length_is_zero (test_models.RecursiveSumTests.test_index_at_list_length_is_zero) ... ok
+test_sums_multiple_values (test_models.RecursiveSumTests.test_sums_multiple_values) ... ok
+test_base_transaction_properties_and_record (test_models.TransactionClassTests.test_base_transaction_properties_and_record) ... ok
+test_expense_inherits_base_behavior_and_overrides_type (test_models.TransactionClassTests.test_expense_inherits_base_behavior_and_overrides_type) ... ok
+test_income_inherits_base_behavior_and_overrides_type (test_models.TransactionClassTests.test_income_inherits_base_behavior_and_overrides_type) ... ok
+test_properties_are_read_only (test_models.TransactionClassTests.test_properties_are_read_only) ... ok
+test_acquire_does_not_validate_invalid_values (test_pipeline.AcquireStageTests.test_acquire_does_not_validate_invalid_values) ... ok
+test_acquires_boundary_amount_zero_without_changing_it (test_pipeline.AcquireStageTests.test_acquires_boundary_amount_zero_without_changing_it) ... ok
+test_acquires_transaction_values (test_pipeline.AcquireStageTests.test_acquires_transaction_values) ... ok
+test_empty_strings_remain_empty_at_boundary (test_pipeline.CleanStageTests.test_empty_strings_remain_empty_at_boundary) ... ok
+test_missing_required_key_raises_key_error (test_pipeline.CleanStageTests.test_missing_required_key_raises_key_error) ... ok
+test_strips_surrounding_whitespace (test_pipeline.CleanStageTests.test_strips_surrounding_whitespace) ... ok
+test_legacy_custom_transaction_error_is_raised (test_pipeline.LegacyPipelineExceptionTests.test_legacy_custom_transaction_error_is_raised) ... ok
+test_batch_clean_removes_duplicates (test_pipeline.PipelineRunnerTests.test_batch_clean_removes_duplicates) ... ok
+test_full_pipeline_runs_all_stages_and_stores (test_pipeline.PipelineRunnerTests.test_full_pipeline_runs_all_stages_and_stores) ... ok
+test_invalid_pipeline_input_raises_custom_exception (test_pipeline.PipelineRunnerTests.test_invalid_pipeline_input_raises_custom_exception) ... ok
+test_non_numeric_amount_raises_type_error (test_pipeline.ProcessStageTests.test_non_numeric_amount_raises_type_error) ... ok
+test_rounding_boundary_can_round_to_zero (test_pipeline.ProcessStageTests.test_rounding_boundary_can_round_to_zero) ... ok
+test_rounds_amount_to_two_decimal_places (test_pipeline.ProcessStageTests.test_rounds_amount_to_two_decimal_places) ... ok
+test_invalid_table_raises_value_error (test_pipeline.StoreStageTests.test_invalid_table_raises_value_error) ... ok
+test_store_does_not_validate_zero_amount (test_pipeline.StoreStageTests.test_store_does_not_validate_zero_amount) ... ok
+test_stores_income_and_expense_with_user_id (test_pipeline.StoreStageTests.test_stores_income_and_expense_with_user_id) ... ok
+test_invalid_values_raise_transaction_error (test_pipeline.ValidateStageTests.test_invalid_values_raise_transaction_error) ... ok
+test_valid_transaction_is_returned (test_pipeline.ValidateStageTests.test_valid_transaction_is_returned) ... ok
+test_zero_amount_is_rejected_at_boundary (test_pipeline.ValidateStageTests.test_zero_amount_is_rejected_at_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 5.077s
+
+OK

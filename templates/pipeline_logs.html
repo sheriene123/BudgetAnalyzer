@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Pipeline Logs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main-content">
+
+    <h1>Pipeline Logs</h1>
+    <p>View your transaction processing history.</p>
+
+    <div class="card">
+        <h2>Processing History</h2>
+
+        {% for log in logs %}
+            <p>{{ log }}</p>
+        {% endfor %}
+
+    </div>
+
+    <a href="/">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

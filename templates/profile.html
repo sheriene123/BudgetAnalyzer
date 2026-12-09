@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>MyBudget.</h2>
+
+        <p class="menu-title">WORKSPACE</p>
+        <a href="/">▦ Dashboard</a>
+        <a href="/income">↗ Income</a>
+        <a href="/expenses">↘ Expenses</a>
+        <a href="/budget">▣ Budget</a>
+        <a href="/reports">▥ Reports</a>
+
+        <p class="menu-title">PERSONAL FINANCE</p>
+        <a href="/currency">⇄ Currency Converter</a>
+
+        <p class="menu-title">ACCOUNT</p>
+        <a href="/profile" class="active">♙ {{ session['user_name'] }}</a>
+        <a href="{{ url_for('logout') }}">↪ Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content profile-page">
+
+        <header class="profile-header">
+            <p class="profile-eyebrow">MYBUDGET WORKSPACE</p>
+            <h1>My Profile</h1>
+            <p>Manage your account information.</p>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="profile-flash">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Profile Card -->
+        <section class="profile-card">
+
+            <div class="profile-card-heading">
+                <h2>Account Information</h2>
+                <p>Update your personal information and password.</p>
+            </div>
+
+            <form method="POST" action="/profile" class="profile-form">
+
+                <div class="profile-field">
+                    <label>Full Name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ user[0] }}"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Email Address</label>
+                    <input
+                        type="email"
+                        name="email"
+                        value="{{ user[1] }}"
+                        placeholder="Enter your email address"
+                        required
+                    >
+                </div>
+
+                <div class="profile-divider"></div>
+
+                <div class="profile-card-heading password-heading">
+                    <h2>Change Password</h2>
+                    <p>Leave the password fields blank if you don't want to change it.</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>Current Password</label>
+                    <input
+                        type="password"
+                        name="current_password"
+                        placeholder="Enter current password"
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>New Password</label>
+                    <input
+                        type="password"
+                        name="new_password"
+                        placeholder="Enter new password"
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Confirm New Password</label>
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        placeholder="Confirm new password"
+                    >
+                </div>
+
+                <div class="profile-buttons">
+                    <button type="submit" class="profile-save-btn">
+                        Save Changes
+                    </button>
+
+                    <a href="/" class="profile-back-btn">
+                        Back to Dashboard
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

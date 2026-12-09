@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | Currency Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>MyBudget.</h2>
+
+    <p class="menu-title">WORKSPACE</p>
+
+    <a href="/">▦ Dashboard</a>
+    <a href="/income">↗ Income</a>
+    <a href="/expenses">↘ Expenses</a>
+    <a href="/budget">▣ Budget</a>
+    <a href="/reports">▥ Reports</a>
+
+    <p class="menu-title">PERSONAL FINANCE</p>
+    <a href="/currency" class="active">⇄ Currency Converter</a>
+
+    <p class="menu-title">ACCOUNT</p>
+    <a href="/profile">♙ {{ session['user_name'] }}</a>
+    <a href="{{ url_for('logout') }}">↪ Logout</a>
+</div>
+
+<div class="main-content">
+
+    <header>
+        <div>
+            <p class="report-eyebrow">MYBUDGET WORKSPACE</p>
+            <h1>Currency Converter</h1>
+            <p>Estimate the value of one currency in another.</p>
+        </div>
+    </header>
+
+    <section class="currency-card">
+
+        <h2>Convert currencies</h2>
+        <p>Exchange rates are retrieved from the Frankfurter API.</p>
+
+        <div class="currency-form">
+
+            <div class="currency-field">
+                <label>Amount</label>
+                <input type="number" id="amount" value="1000" min="0" step="any">
+            </div>
+
+            <div class="currency-field">
+                <label>Source currency</label>
+                <select id="fromCurrency">
+                    <option value="PHP">PHP</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="JPY">JPY</option>
+                    <option value="GBP">GBP</option>
+                </select>
+            </div>
+
+            <div class="currency-field">
+                <label>Target currency</label>
+                <select id="toCurrency">
+                    <option value="USD">USD</option>
+                    <option value="PHP">PHP</option>
+                    <option value="EUR">EUR</option>
+                    <option value="JPY">JPY</option>
+                    <option value="GBP">GBP</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button type="button" class="primary-btn currency-button" onclick="convertCurrency()">
+            Convert
+        </button>
+
+        <div class="currency-result">
+            <p>Converted amount</p>
+            <h2 id="result">Enter an amount and choose two currencies.</h2>
+        </div>
+
+    </section>
+
+    <p class="currency-footer">
+        Exchange rates provided by Frankfurter API.
+    </p>
+
+</div>
+
+<script>
+    async function convertCurrency() {
+
+        const amount = parseFloat(document.getElementById("amount").value);
+        const from = document.getElementById("fromCurrency").value;
+        const to = document.getElementById("toCurrency").value;
+
+        const result = document.getElementById("result");
+
+        if (isNaN(amount) || amount < 0) {
+            result.textContent = "Please enter a valid amount.";
+            return;
+        }
+
+        result.textContent = "Getting exchange rate...";
+
+        try {
+
+            const response = await fetch(
+                `/api/exchange-rate?from=${from}&to=${to}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to get exchange rate.");
+            }
+
+            const converted = amount * data.rate;
+
+            result.textContent =
+                amount.toLocaleString("en-PH") + " " + from +
+                " = " + converted.toLocaleString("en-PH", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + " " + to;
+
+        } catch (error) {
+
+            result.textContent = error.message;
+
+        }
+    }
+</script>
+
+</body>
+</html>

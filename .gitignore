@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Database
+budget.db
+*.sqlite
+*.sqlite3
+
+# Editor
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated logs
+*.log
+pipeline_logs.txt
+
+# Unrelated school files
+ELEC4 Python Case Study Project_ Requirements and Guides (SY 2026-2027).pdf
