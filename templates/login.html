@@ -17,6 +17,7 @@
         body {
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             background: #eaf3ff;
@@ -125,6 +126,32 @@
             text-decoration: none;
             font-weight: bold;
         }
+
+        /* Description outside the login box */
+        .login-description {
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .login-description p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .login-description a {
+            color: #2563eb;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .login-description a:hover {
+            color: #1d4ed8;
+        }
     </style>
 </head>
 
@@ -169,6 +196,15 @@
             <a href="/register">Create Account</a>
         </div>
 
+    </div>
+
+    <div class="login-description">
+        <p>
+            MyBudget is a personal budget and expense analyzer that helps
+            users manage income, expenses, budgets, and financial reports.
+        </p>
+
+        <a href="/ui-comparison">UI BEFORE AND AFTER</a>
     </div>
 
 </body>

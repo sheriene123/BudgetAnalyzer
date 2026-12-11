@@ -106,6 +106,12 @@
             return;
         }
 
+        if (from === to) {
+            result.textContent =
+                "Source and target currencies are the same. Please select a different target currency.";
+            return;
+        }
+
         result.textContent = "Getting exchange rate...";
 
         try {

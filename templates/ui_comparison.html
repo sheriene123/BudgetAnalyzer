@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBudget | UI Before and After</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 24px;
+            background: #f3f6fb;
+            color: #263247;
+            font-family: Arial, sans-serif;
+        }
+
+        .comparison-page {
+            width: 100%;
+            max-width: 1450px;
+            margin: 0 auto;
+        }
+
+        .comparison-header {
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .comparison-eyebrow {
+            margin-bottom: 8px;
+            color: #3155d9;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: #17243a;
+            font-size: clamp(28px, 4vw, 38px);
+        }
+
+        .comparison-header p:last-child {
+            margin: 0;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        /* Screenshot comparisons */
+
+        .screenshot-pairs {
+            display: grid;
+            gap: 18px;
+        }
+
+        .screenshot-pair {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            padding: 18px;
+            border: 1px solid #e1e7f0;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(23, 36, 58, 0.04);
+        }
+
+        .screenshot-card {
+            min-width: 0;
+            margin: 0;
+        }
+
+        .screenshot-card figcaption {
+            margin-bottom: 9px;
+            color: #17243a;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .35px;
+        }
+
+        .screenshot-frame {
+            display: grid;
+            min-height: 230px;
+            place-items: center;
+            overflow: hidden;
+            border: 2px dashed #c8d2e1;
+            border-radius: 10px;
+            background: #f8fafd;
+        }
+
+        .screenshot-frame img {
+            width: 100%;
+            max-height: 560px;
+            object-fit: contain;
+        }
+
+        .screenshot-placeholder {
+            padding: 22px;
+            color: #8592a5;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .screenshot-placeholder strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #40516b;
+            font-size: 14px;
+        }
+
+        code {
+            color: #526078;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Description sections */
+
+        .descriptions {
+            display: grid;
+            gap: 16px;
+            margin-top: 34px;
+        }
+
+        .description-section {
+            overflow: hidden;
+            border: 1px solid #e1e7f0;
+            border-radius: 13px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(23, 36, 58, 0.04);
+        }
+
+        .description-section h2 {
+            margin: 0;
+            padding: 15px 18px;
+            background: #e9eef6;
+            color: #17243a;
+            font-size: 15px;
+        }
+
+        .description-table-wrap {
+            overflow-x: auto;
+        }
+
+        .description-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .description-table th,
+        .description-table td {
+            width: 33.333%;
+            padding: 13px 16px;
+            border: 1px solid #e3e8ef;
+            text-align: left;
+            vertical-align: top;
+            line-height: 1.55;
+            font-size: 13px;
+        }
+
+        .description-table th {
+            background: #f5f7fa;
+            color: #34445c;
+        }
+
+        .description-table td {
+            color: #718096;
+        }
+
+        /* Return button */
+
+        .return-link {
+            display: inline-block;
+            margin-top: 26px;
+            padding: 12px 19px;
+            border-radius: 9px;
+            background: #3155d9;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .2s ease;
+        }
+
+        .return-link:hover {
+            background: #2445bd;
+        }
+
+        .comparison-footer {
+            text-align: center;
+        }
+
+        /* Mobile layout */
+
+        @media (max-width: 700px) {
+            body {
+                padding: 26px 14px;
+            }
+
+            .screenshot-pair {
+                grid-template-columns: 1fr;
+                gap: 14px;
+                padding: 13px;
+            }
+
+            .screenshot-frame {
+                min-height: 190px;
+            }
+
+            .description-table {
+                min-width: 610px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="comparison-page">
+
+    <!-- Page Header -->
+
+    <header class="comparison-header">
+        <p class="comparison-eyebrow">MYBUDGET DESIGN REVIEW</p>
+
+        <h1>UI Before and After</h1>
+
+        <p>
+            Compare the original MyBudget interface with the AI-generated redesign.
+        </p>
+    </header>
+
+
+    <!-- Screenshot Comparisons -->
+
+    <section class="screenshot-pairs"
+             aria-label="Eight original and redesigned screenshot pairs">
+
+        {% for pair_number in range(1, 9) %}
+
+            {% set pair_slug = "%02d"|format(pair_number) %}
+
+            <article class="screenshot-pair"
+                     aria-label="Screenshot pair {{ pair_number }}">
+
+                <!-- Original UI -->
+
+                <figure class="screenshot-card">
+
+                    <figcaption>
+                        PAIR {{ pair_slug }} · ORIGINAL UI
+                    </figcaption>
+
+                    <div class="screenshot-frame">
+
+                        <img hidden
+                             src="{{ url_for('static', filename='images/ui-comparison/original/pair-' ~ pair_slug ~ '.png') }}"
+                             alt="Original UI screenshot, pair {{ pair_number }}"
+                             onload="this.hidden = false; this.nextElementSibling.hidden = true;"
+                             onerror="this.hidden = true;">
+
+                        <div class="screenshot-placeholder">
+                            <strong>Original UI screenshot placeholder</strong>
+
+                            <span>
+                                Place file at<br>
+                                <code>static/images/ui-comparison/original/pair-{{ pair_slug }}.png</code>
+                            </span>
+                        </div>
+
+                    </div>
+
+                </figure>
+
+
+                <!-- AI Slop UI -->
+
+                <figure class="screenshot-card">
+
+                    <figcaption>
+                        PAIR {{ pair_slug }} · AI SLOP UI
+                    </figcaption>
+
+                    <div class="screenshot-frame">
+
+                        <img hidden
+                             src="{{ url_for('static', filename='images/ui-comparison/ai-slop/pair-' ~ pair_slug ~ '.png') }}"
+                             alt="AI-generated UI screenshot, pair {{ pair_number }}"
+                             onload="this.hidden = false; this.nextElementSibling.hidden = true;"
+                             onerror="this.hidden = true;">
+
+                        <div class="screenshot-placeholder">
+                            <strong>AI SLOP UI screenshot placeholder</strong>
+
+                            <span>
+                                Place file at<br>
+                                <code>static/images/ui-comparison/ai-slop/pair-{{ pair_slug }}.png</code>
+                            </span>
+                        </div>
+
+                    </div>
+
+                </figure>
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- Seven Comparison Descriptions -->
+
+    <section class="descriptions"
+             aria-label="Seven comparison descriptions">
+
+
+        <!-- COMPARISON 1: LOGIN PAGE -->
+
+        <article class="description-section">
+
+            <h2>Comparison 1 — Login Page</h2>
+
+            <div class="description-table-wrap">
+
+                <table class="description-table">
+
+                    <thead>
+                        <tr>
+                            <th>Before</th>
+                            <th>After</th>
+                            <th>Why it matters</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+
+                            <td>
+                                The original login page uses a simple white
+                                card with a light blue background. The form
+                                is clean and straightforward.
+                            </td>
+
+                            <td>
+                                The AI Slop version uses a purple gradient
+                                background, glowing effects, and a more
+                                decorative login card.
+                            </td>
+
+                            <td>
+                                The redesign adds visual appeal, but too
+                                many decorative effects can distract users
+                                from the main purpose of the login page.
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- COMPARISON 2: DASHBOARD -->
+
+        <article class="description-section">
+
+            <h2>Comparison 2 — Dashboard</h2>
+
+            <div class="description-table-wrap">
+
+                <table class="description-table">
+
+                    <thead>
+                        <tr>
+                            <th>Before</th>
+                            <th>After</th>
+                            <th>Why it matters</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+
+                            <td>
+                                The original dashboard uses a simple sidebar,
+                                white summary cards, and organized charts.
+                                The information is easy to scan.
+                            </td>
+
+                            <td>
+                                The AI Slop version uses a purple sidebar,
+                                gradient header, colorful summary cards,
+                                and glowing visual effects.
+                            </td>
+
+                            <td>
+                                The colorful design makes the dashboard look
+                                more modern, but excessive gradients and
+                                colors may reduce readability. Financial
+                                values should also remain accurate.
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- COMPARISON 3: INCOME -->
+
+        <article class="description-section">
+
+            <h2>Comparison 3 — Income Page</h2>
+
+            <div class="description-table-wrap">
+
+                <table class="description-table">
+
+                    <thead>
+                        <tr>
+                            <th>Before</th>
+                            <th>After</th>
+                            <th>Why it matters</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+
+                            <td>
+                                The original Income page has a simple form
+                                and a table showing saved income transactions,
+                                including their categories, dates, and amounts.
+                            </td>
+
+                            <td>
+                                The AI Slop version uses purple gradients,
+                                glowing buttons, and rounded cards. However,
+                                the income records are missing from the
+                                displayed page.
+                            </td>
+
+                            <td>
+                                A modern design should not sacrifice
+                                important information. Users need to see
+                                their saved income records to monitor
+                                their earnings.
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- COMPARISON 4: EXPENSES -->
+
+        <article class="description-section">
+
+            <h2>Comparison 4 — Expenses Page</h2>
+
+            <div class="description-table-wrap">
+
+                <table class="description-table">
+
+                    <thead>
+                        <tr>
+                            <th>Before</th>
+                            <th>After</th>
+                            <th>Why it matters</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+
+                            <td>
+                                The original Expenses page displays an
+                                expense form, remaining monthly budget,
+                                and a table of recorded expenses with
+                                edit and delete actions.
+                            </td>
+
+                            <td>
+                                The AI Slop version uses colorful gradients,
+                                glowing buttons, and rounded sections.
+                                However, the expense records and remaining
+                                budget information are not visible.
+                            </td>
+
+                            <td>
+                                Users need accurate expense records and
+                                budget information to monitor their spending.
+                                Visual improvements should preserve the
+                                system's functionality.
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+
+        <!-- COMPARISON 5: BUDGET -->
+    <article class="description-section">
+        <h2>Comparison 5 — Budget Page</h2>
+        <div class="description-table-wrap">
+            <table class="description-table">
+                <thead>
+                    <tr>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Why it matters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>The original Budget page uses a simple white and light gray layout with a dark blue sidebar. It displays the budget summary, spending progress, and monthly spending limit in a clean and organized way.</td>
+                        <td>The AI Slop version uses purple gradients, glowing effects, colorful cards, and rounded corners. It also changes the overall appearance with a more decorative sidebar and header.</td>
+                        <td>The redesign makes the page look more modern and visually attractive, but the excessive gradients and colors can make the interface feel crowded and distract users from important budget information.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- COMPARISON 6: REPORTS -->
+    <article class="description-section">
+        <h2>Comparison 6 — Reports Page</h2>
+        <div class="description-table-wrap">
+            <table class="description-table">
+                <thead>
+                    <tr>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Why it matters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>The original Reports page uses a simple layout with white cards, a dark blue sidebar, and clearly arranged financial information. It includes income, expenses, net savings, and charts for easier understanding.</td>
+                        <td>The AI Slop version uses purple gradient backgrounds, colorful summary cards, glowing accents, and more rounded components. The charts also have a more decorative appearance.</td>
+                        <td>The redesign improves visual appeal, but the excessive styling reduces the simplicity of the original layout. Clear charts and readable financial data are more important than decorative effects.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- COMPARISON 7: CURRENCY CONVERTER -->
+    <article class="description-section">
+        <h2>Comparison 7 — Currency Converter Page</h2>
+        <div class="description-table-wrap">
+            <table class="description-table">
+                <thead>
+                    <tr>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Why it matters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>The original Currency Converter page has a simple white form with basic input fields, dropdown menus, and a dark blue Convert button. The layout is clean and easy to understand.</td>
+                        <td>The AI Slop version adds purple gradients, glowing buttons, decorative arrow graphics, and a dark gradient result section. It also uses larger rounded cards.</td>
+                        <td>The redesign makes the converter look more stylish, but the extra visual effects are unnecessary for a simple conversion tool. A clean layout helps users focus on entering amounts and selecting currencies.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- COMPARISON 8: MY PROFILE -->
+    <article class="description-section">
+        <h2>Comparison 8 — My Profile Page</h2>
+        <div class="description-table-wrap">
+            <table class="description-table">
+                <thead>
+                    <tr>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Why it matters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>The original My Profile page uses a basic white card with clearly labeled fields for account information and password changes. The buttons are simple blue and white, making the form easy to navigate.</td>
+                        <td>The AI Slop version introduces purple gradient headers, colorful backgrounds, rounded input fields, and glowing purple buttons. It also adds more decorative styling to the overall page.</td>
+                        <td>The redesign gives the profile page a more modern appearance, but too many decorative elements can reduce visual clarity. For account settings, simplicity and easy navigation are important to help users update their information without confusion.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- OVERALL COMPARISON -->
+    <article class="description-section">
+        <h2>Overall Comparison</h2>
+        <div class="description-table-wrap">
+            <table class="description-table">
+                <thead>
+                    <tr>
+                        <th>Original UI</th>
+                        <th>AI Slop UI</th>
+                        <th>Overall Evaluation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>The original UI focuses on simplicity, readability, and functionality. Its clean layout makes the system easier to understand and use.</td>
+                        <td>The AI Slop UI focuses more on visual appearance through gradients, glowing effects, colorful cards, and rounded elements.</td>
+                        <td>Although the redesigned versions look more modern, the original designs provide a cleaner and more straightforward user experience. A good interface should balance visual appeal, readability, and functionality.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+</section>
+
+
+    <!-- Return to Login -->
+
+    <footer class="comparison-footer">
+
+        <a class="return-link"
+           href="{{ url_for('login') }}">
+            Return to Login
+        </a>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

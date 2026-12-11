@@ -3,10 +3,12 @@ import io
 import sqlite3
 import tempfile
 import unittest
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
 
 import app as application
+from openpyxl import load_workbook
 
 
 class ReportsAndBudgetFeatureTests(unittest.TestCase):
@@ -110,6 +112,16 @@ class ReportsAndBudgetFeatureTests(unittest.TestCase):
         connection.close()
         self.assertEqual(row, ("Groceries", 42.5, self.user_id))
 
+    def test_reports_export_buttons_download_formatted_excel(self):
+        response = self.client.get("/reports")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Import CSV", response.data)
+        self.assertIn(b'href="/reports/export/income.xlsx">Export Income</a>', response.data)
+        self.assertIn(b'href="/reports/export/expenses.xlsx">Export Expenses</a>', response.data)
+        self.assertNotIn(b"Export Income CSV", response.data)
+        self.assertNotIn(b"Export Expenses CSV", response.data)
+
     def test_csv_export_contains_only_logged_in_users_records(self):
         connection = sqlite3.connect(self.database_path)
         connection.executemany(
@@ -129,6 +141,74 @@ class ReportsAndBudgetFeatureTests(unittest.TestCase):
         self.assertEqual(rows[0], ["name", "amount", "category", "date"])
         self.assertEqual(rows[1][0], "Mine")
         self.assertEqual(len(rows), 2)
+
+    def test_excel_export_is_formatted_and_only_contains_logged_in_users_records(self):
+        connection = sqlite3.connect(self.database_path)
+        connection.executemany(
+            """INSERT INTO expenses (name, amount, category, date, user_id)
+            VALUES (?, ?, ?, ?, ?)""",
+            [
+                ("=1+1", 10000.5, "Food & Dining", "2026-05-01", self.user_id),
+                ("Mine", 30, "Other", "2026-05-03", self.user_id),
+                ("Private", 99, "Other", "2026-05-02", self.other_user_id),
+            ],
+        )
+        connection.commit()
+        connection.close()
+
+        response = self.client.get("/reports/export/expenses.xlsx")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            response.content_type,
+        )
+        workbook = load_workbook(io.BytesIO(response.data), data_only=False)
+        worksheet = workbook["Expenses"]
+        self.assertEqual(
+            [cell.value for cell in worksheet[1]],
+            ["Name", "Amount", "Category", "Date"],
+        )
+        self.assertEqual(worksheet.max_row, 3)
+        self.assertEqual(
+            [worksheet.cell(row=2, column=index).value for index in range(1, 5)],
+            ["=1+1", 10000.5, "Food & Dining", datetime(2026, 5, 1)],
+        )
+        self.assertEqual(worksheet["A2"].data_type, "s")
+        self.assertEqual(worksheet["B2"].number_format, '"₱"#,##0.00')
+        self.assertEqual(worksheet["D2"].number_format, "mm/dd/yyyy")
+        self.assertEqual(worksheet.freeze_panes, "A2")
+        self.assertTrue(worksheet["A1"].font.bold)
+        self.assertEqual(worksheet["A1"].fill.fgColor.rgb, "00D9D9D9")
+        self.assertEqual(worksheet["A2"].fill.fgColor.rgb, "00F2F2F2")
+        self.assertEqual(worksheet["A3"].fill.fgColor.rgb, "00F2F2F2")
+        self.assertEqual(worksheet["A2"].border.bottom.style, "thin")
+        self.assertEqual(worksheet["A2"].alignment.horizontal, "center")
+        self.assertEqual(worksheet["B2"].alignment.horizontal, "center")
+        self.assertEqual(worksheet["D2"].alignment.horizontal, "center")
+        self.assertGreaterEqual(worksheet.column_dimensions["B"].width, len("₱10,000.50") + 2)
+        self.assertGreater(worksheet.column_dimensions["C"].width, 12)
+
+    def test_excel_income_export_contains_only_logged_in_users_records(self):
+        connection = sqlite3.connect(self.database_path)
+        connection.executemany(
+            """INSERT INTO income (source, amount, category, date, user_id)
+            VALUES (?, ?, ?, ?, ?)""",
+            [
+                ("Salary", 2400, "Salary", "2026-05-01", self.user_id),
+                ("Private income", 9999, "Other", "2026-05-02", self.other_user_id),
+            ],
+        )
+        connection.commit()
+        connection.close()
+
+        response = self.client.get("/reports/export/income.xlsx")
+        self.assertEqual(response.status_code, 200)
+        worksheet = load_workbook(io.BytesIO(response.data), read_only=True)["Income"]
+        rows = list(worksheet.values)
+        self.assertEqual(rows[0], ("Source", "Amount", "Category", "Date"))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1][:3], ("Salary", 2400, "Salary"))
 
     def test_overall_limit_warning_and_exceeded_threshold(self):
         month = "2026-05"
@@ -162,6 +242,67 @@ class ReportsAndBudgetFeatureTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Budget limit exceeded.", response.data)
         self.assertIn(b"105.0% used", response.data)
+
+    def test_expense_budget_preview_uses_selected_month_and_current_user(self):
+        month = "2026-05"
+        connection = sqlite3.connect(self.database_path)
+        connection.execute(
+            """INSERT INTO monthly_limits (user_id, month, amount)
+            VALUES (?, ?, ?)""",
+            (self.user_id, month, 1000),
+        )
+        connection.executemany(
+            """INSERT INTO expenses (name, amount, date, category, user_id)
+            VALUES (?, ?, ?, ?, ?)""",
+            [
+                ("Mine", 750, month + "-01", "Food & Dining", self.user_id),
+                ("Other user's", 900, month + "-02", "Other", self.other_user_id),
+                ("Different month", 500, "2026-06-01", "Other", self.user_id),
+            ],
+        )
+        connection.commit()
+        connection.close()
+
+        response = self.client.get(
+            "/expenses/budget-preview?month=" + month
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {
+            "month": month,
+            "limit": 1000.0,
+            "spent": 750.0,
+            "remaining": 250.0,
+            "percentage": 75.0,
+            "warning": False,
+            "exceeded": False,
+        })
+
+        connection = sqlite3.connect(self.database_path)
+        connection.execute(
+            "UPDATE expenses SET amount = 850 WHERE name = 'Mine'"
+        )
+        connection.commit()
+        connection.close()
+        warning = self.client.get(
+            "/expenses/budget-preview?month=" + month
+        ).get_json()
+        self.assertTrue(warning["warning"])
+        self.assertEqual(warning["remaining"], 150.0)
+
+    def test_expense_budget_preview_rejects_invalid_month(self):
+        response = self.client.get("/expenses/budget-preview?month=2026-13")
+        self.assertEqual(response.status_code, 400)
+
+    def test_architecture_page_reports_render_and_sqlite_as_current(self):
+        response = self.client.get("/architecture")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Render Hosting Platform", response.data)
+        self.assertIn(b"budgetanalyzer-mg9i.onrender.com", response.data)
+        self.assertIn(b"SQLite database file", response.data)
+        self.assertIn(b"PostgreSQL migration is not represented as complete", response.data)
+        for stage in (b"Acquire", b"Validate", b"Clean", b"Process", b"Store"):
+            self.assertIn(stage, response.data)
 
     def test_invalid_csv_headers_are_rejected_without_writes(self):
         response = self.client.post(
