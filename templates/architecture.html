@@ -26,15 +26,16 @@
 <main class="main-content architecture-page">
     <header class="architecture-header">
         <div>
-            <p class="architecture-eyebrow">MYBUDGET · TECHNICAL OVERVIEW</p>
+            <p class="architecture-eyebrow">MYBUDGET / TECHNICAL OVERVIEW</p>
             <h1>System Architecture</h1>
-            <p>A source-based view of the application, transaction flow, and deployment state.</p>
+            <p>Application layers and verified communication paths, based on the current implementation.</p>
         </div>
+        <span class="architecture-status live">Production live</span>
     </header>
 
-    <section class="architecture-panel">
+    <section class="architecture-panel architecture-map" aria-labelledby="layer-map-title">
         <div class="architecture-section-heading">
-            <div><h2>System layers</h2><p>Components and their current implementation status.</p></div>
+            <div><h2 id="layer-map-title">System layers</h2><p>Horizontal view of MyBudget components and their connections.</p></div>
             <div class="architecture-legend" aria-label="Status legend">
                 <span><i class="status-dot live"></i>Live</span>
                 <span><i class="status-dot inactive"></i>Inactive</span>
@@ -42,65 +43,104 @@
                 <span><i class="status-dot planned"></i>Planned</span>
             </div>
         </div>
-        <div class="architecture-stack">
-            <article class="architecture-node"><span class="architecture-icon">01</span><div><h3>Users</h3><p>Browser users interact with MyBudget through authenticated website sessions.</p></div><span class="architecture-status live">Live</span></article>
-            <div class="architecture-connector"><span>HTTPS in production · HTML over HTTP for local development</span><b>↓</b></div>
-            <article class="architecture-node"><span class="architecture-icon">02</span><div><h3>Hosting</h3><p>No hosting platform or live deployment is configured in this project.</p></div><span class="architecture-status planned">Planned</span></article>
-            <div class="architecture-connector"><span>HTTP request / rendered response</span><b>↓</b></div>
-            <article class="architecture-node"><span class="architecture-icon">03</span><div><h3>Frontend</h3><p>HTML, CSS, Jinja2 templates and Flask-rendered pages in <code>templates/</code>, styled by <code>static/style.css</code>.</p></div><span class="architecture-status live">Live</span></article>
-            <div class="architecture-connector"><span>Form fields · JSON API requests · response data</span><b>↓</b></div>
-            <article class="architecture-node"><span class="architecture-icon">04</span><div><h3>Backend</h3><p>Flask routes, session authentication, bearer-token REST API and application logic in <code>app.py</code>.</p></div><span class="architecture-status live">Live</span></article>
-            <div class="architecture-connector"><span>Transaction form submissions call the processing package</span><b>↓</b></div>
-            <article class="architecture-node"><span class="architecture-icon">05</span><div><h3>Processing</h3><p>The <code>pipeline/</code> package acquires, validates, cleans, processes and conditionally stores transactions.</p></div><span class="architecture-status live">Live</span></article>
-            <div class="architecture-connector"><span>Parameterized SQL statements via Python sqlite3</span><b>↓</b></div>
-            <article class="architecture-node"><span class="architecture-icon">06</span><div><h3>Data</h3><p>SQLite database file <code>budget.db</code> stores application records and API token hashes.</p></div><span class="architecture-status live">Live</span></article>
+
+        <div class="architecture-layers">
+            <article class="architecture-layer">
+                <div class="layer-label"><span class="layer-index">01</span><div><h3>Users</h3><p>People using the site through authenticated browser sessions.</p></div></div>
+                <div class="layer-components">
+                    <div class="component-card"><strong>Browser users</strong><small>MyBudget website visitors</small><span class="architecture-status live">Live</span></div>
+                    <div class="component-card"><strong>Authenticated sessions</strong><small>Flask session-based sign-in</small><span class="architecture-status live">Live</span></div>
+                </div>
+            </article>
+            <div class="layer-connector"><span class="connector-line"></span><span>HTTPS in production · HTML pages · JSON requests</span><span class="connector-line"></span></div>
+
+            <article class="architecture-layer">
+                <div class="layer-label"><span class="layer-index">02</span><div><h3>Hosting &amp; Delivery</h3><p>Local development, source repository, and production delivery.</p></div></div>
+                <div class="layer-components">
+                    <div class="component-card"><strong>Render Web Service</strong><small><a href="https://budgetanalyzer-mg9i.onrender.com/" target="_blank" rel="noopener noreferrer">budgetanalyzer-mg9i.onrender.com</a></small><span class="architecture-status live">LIVE</span></div>
+                    <div class="component-card"><strong>GitHub Repository</strong><small>Application source and version history</small><span class="architecture-status live">Live</span></div>
+                    <div class="component-card"><strong>Flask development server</strong><small><code>python app.py</code> locally</small><span class="architecture-status live">Available</span></div>
+                </div>
+            </article>
+            <div class="layer-connector"><span class="connector-line"></span><span>HTTPS requests · Flask-rendered HTML responses</span><span class="connector-line"></span></div>
+
+            <article class="architecture-layer">
+                <div class="layer-label"><span class="layer-index">03</span><div><h3>Frontend</h3><p>Browser interface rendered from Flask templates.</p></div></div>
+                <div class="layer-components">
+                    <div class="component-card"><strong>Login &amp; Registration</strong><small>Account access pages</small></div>
+                    <div class="component-card"><strong>Dashboard</strong><small>Financial overview</small></div>
+                    <div class="component-card"><strong>Income &amp; Expenses</strong><small>Transaction forms and lists</small></div>
+                    <div class="component-card"><strong>Budget &amp; Reports</strong><small>Limits, summaries, exports</small></div>
+                    <div class="component-card"><strong>Currency Converter</strong><small>Conversion interface</small></div>
+                    <div class="component-card"><strong>HTML · CSS · Jinja2</strong><small>Flask templates and static styles</small></div>
+                </div>
+            </article>
+            <div class="layer-connector"><span class="connector-line"></span><span>Form submissions · JSON API requests · route responses</span><span class="connector-line"></span></div>
+
+            <article class="architecture-layer">
+                <div class="layer-label"><span class="layer-index">04</span><div><h3>Backend</h3><p>Request handling and application logic in <code>app.py</code>.</p></div></div>
+                <div class="layer-components">
+                    <div class="component-card"><strong>Flask application</strong><small>Page and API routes</small><span class="architecture-status live">Live</span></div>
+                    <div class="component-card"><strong>Session authentication</strong><small>Browser user sessions</small><span class="architecture-status live">Live</span></div>
+                    <div class="component-card"><strong>Bearer Token REST API</strong><small>Token-authenticated endpoints</small><span class="architecture-status live">Live</span></div>
+                    <div class="component-card"><strong>Business logic</strong><small>Validation and route operations</small><span class="architecture-status live">Live</span></div>
+                </div>
+            </article>
+            <div class="layer-connector"><span class="connector-line"></span><span>Flask routes · transaction pipeline for applicable writes</span><span class="connector-line"></span></div>
+
+            <article class="architecture-layer">
+                <div class="layer-label"><span class="layer-index">05</span><div><h3>Processing</h3><p>Five-stage transaction pipeline plus stage logging.</p></div></div>
+                <div class="layer-components pipeline-components">
+                    <div class="component-card"><strong>Acquire</strong><small>Receive transaction</small></div>
+                    <div class="component-card"><strong>Validate</strong><small>Check required data</small></div>
+                    <div class="component-card"><strong>Clean</strong><small>Normalize values</small></div>
+                    <div class="component-card"><strong>Process</strong><small>Prepare transaction</small></div>
+                    <div class="component-card"><strong>Store*</strong><small>Conditional persistence</small></div>
+                    <div class="component-card"><strong>Pipeline Logging</strong><small>Stage outcomes and log reader</small></div>
+                    <div class="component-card"><strong>run_batch_clean()</strong><small>Optional batch-cleaning helper; removes duplicates</small><span class="architecture-status inactive">Helper only</span></div>
+                </div>
+            </article>
+            <div class="layer-connector"><span class="connector-line"></span><span>Parameterized SQL via Python sqlite3 · some operations query directly</span><span class="connector-line"></span></div>
+
+            <article class="architecture-layer">
+                <div class="layer-label"><span class="layer-index">06</span><div><h3>Data</h3><p>SQLite is the current application database.</p></div></div>
+                <div class="layer-components">
+                    <div class="component-card"><strong>SQLite database file</strong><small><code>budget.db</code> · current implementation</small><span class="architecture-status live">Live</span></div>
+                    <div class="component-card"><strong>Users &amp; API Tokens</strong><small>Accounts and token hashes</small></div>
+                    <div class="component-card"><strong>Income &amp; Expenses</strong><small>User-owned transactions</small></div>
+                    <div class="component-card"><strong>Budget &amp; Monthly Limits</strong><small>Budget categories and limits</small></div>
+                </div>
+            </article>
+            <div class="layer-connector external-connector"><span class="connector-line"></span><span>HTTPS external API request · JSON response</span><span class="connector-line"></span></div>
+
+            <article class="architecture-layer external-layer">
+                <div class="layer-label"><span class="layer-index">07</span><div><h3>External Services</h3><p>Currency rates are fetched by the backend service.</p></div></div>
+                <div class="layer-components">
+                    <div class="component-card"><strong>Frankfurter Currency API</strong><small><code>services/currency_service.py</code> · HTTPS and JSON</small><span class="architecture-status live">Integrated</span></div>
+                </div>
+            </article>
         </div>
-        <div class="architecture-external">
-            <div><span class="architecture-icon">↔</span><div><h3>External service · Frankfurter Currency API</h3><p><code>services/currency_service.py</code> requests exchange rates over HTTPS and returns JSON rate data to the Flask route.</p></div></div>
-            <span class="architecture-status live">Live integration</span>
-        </div>
+        <p class="architecture-footnote">* Store runs only when a database connection, table name, and <code>user_id</code> are provided.</p>
     </section>
 
     <section class="architecture-grid">
-        <article class="architecture-panel">
-            <h2>Transaction processing pipeline</h2>
-            <p class="architecture-muted"><code>pipeline/__init__.py</code> exposes <code>process_transaction()</code> as a backward-compatible wrapper around <code>run_pipeline()</code>.</p>
-            <div class="pipeline-stages"><span>Acquire</span><b>→</b><span>Validate</span><b>→</b><span>Clean</span><b>→</b><span>Process</span><b>→</b><span>Store*</span></div>
-            <ul class="architecture-details">
-                <li><code>pipeline/run.py</code> implements the five stages; Store runs only when a connection, table, and <code>user_id</code> are provided.</li>
-                <li><code>pipeline/pipeline_logger.py</code> records stage outcomes; <code>read_pipeline_logs()</code> reads <code>pipeline_logs.txt</code>.</li>
-                <li><code>run_batch_clean()</code> cleans transaction entries and removes duplicates. It is an available helper, not the normal single-form submission path. <span class="architecture-status inactive">Inactive in route flow</span></li>
-            </ul>
-            <p class="architecture-footnote">* Store is conditional on all three persistence arguments.</p>
-        </article>
         <article class="architecture-panel">
             <h2>Runtime flows</h2>
-            <h3 class="flow-title">Adding an expense</h3>
-            <div class="flow-line"><span>User</span><b>→</b><span>Flask <code>/expenses</code> route</span><b>→</b><span>Transaction pipeline</span><b>→</b><span>SQLite</span></div>
-            <p class="architecture-muted">The add form supplies the database connection, expenses table and current user ID, so Store runs.</p>
+            <h3 class="flow-title">Income and expense additions</h3>
+            <div class="flow-line"><span>User</span><b>→</b><span>Flask route</span><b>→</b><span>Acquire → Validate → Clean → Process → Store*</span><b>→</b><span>SQLite</span></div>
+            <p class="architecture-muted">Normal add flows supply the connection, destination table and current user ID. Reads/deletes and other documented direct operations use parameterized SQL instead.</p>
             <h3 class="flow-title">Currency conversion</h3>
-            <div class="flow-line"><span>User</span><b>→</b><span>Currency UI → <code>/api/exchange-rate</code></span><b>→</b><span>Currency service</span><b>→</b><span>Frankfurter API</span><b>→</b><span>JSON rate → displayed result</span></div>
-            <p class="architecture-muted">The service makes an HTTPS request, parses the JSON rate response, and the UI displays the conversion result.</p>
+            <div class="flow-line"><span>User</span><b>→</b><span>Flask route</span><b>→</b><span>Currency service</span><b>→ HTTPS →</b><span>Frankfurter API</span><b>→ JSON →</b><span>Displayed result</span></div>
         </article>
-    </section>
-
-    <section class="architecture-grid">
         <article class="architecture-panel">
             <h2>Build &amp; deployment</h2>
-            <div class="deployment-flow"><span>Local Development</span><b>→</b><span>GitHub Repository</span><b>→</b><span>Hosting Platform</span><b>→</b><span>Live Application</span></div>
-            <p class="deployment-notice"><span class="architecture-status planned">Planned</span> Deployment is not configured. No hosting provider or live URL is represented here.</p>
-        </article>
-        <article class="architecture-panel">
-            <h2>Connectors &amp; data paths</h2>
-            <ul class="architecture-details">
-                <li><strong>HTTPS</strong> encrypts connections to external services and should be used for deployed browser traffic; local development is served by Flask on HTTP.</li>
-                <li><strong>JSON</strong> carries REST API request/response payloads and exchange-rate data.</li>
-                <li><strong>SQL</strong> is used by the application to query and update SQLite; it is not the browser-to-server connector.</li>
-            </ul>
+            <div class="deployment-flow"><span>Local Development</span><b>→</b><span>GitHub Repository</span><b>→</b><span>Render Hosting Platform</span><b>→</b><span>Live Application</span></div>
+            <p class="deployment-notice"><span class="architecture-status live">LIVE</span> <a href="https://budgetanalyzer-mg9i.onrender.com/" target="_blank" rel="noopener noreferrer">https://budgetanalyzer-mg9i.onrender.com/</a></p>
+            <p class="architecture-muted">The current deployment uses SQLite. PostgreSQL migration is not represented as complete.</p>
         </article>
     </section>
-    <section class="architecture-note"><strong>Pipeline vs. direct database operations:</strong> Website income/expense additions use the five-stage pipeline. Editing calls the wrapper for cleaning/validation/processing, then directly updates SQLite; deletes and reads are direct queries. Budget operations and REST API CRUD use direct database queries. Pipeline logging on an operation does not mean it passed through all pipeline stages.</section>
-    <footer class="architecture-footer">Status reflects the source code in this repository; “Live” means implemented in the application, not that a public deployment is available.</footer>
+    <section class="architecture-note"><strong>Pipeline vs. direct database operations:</strong> Website income/expense additions and CSV-imported transactions use the five-stage pipeline. Edit operations invoke the wrapper before directly updating SQLite; reads, deletes, budget operations, and REST API CRUD use direct database queries. <code>run_batch_clean()</code> is a helper, not the normal form submission flow.</section>
+    <footer class="architecture-footer"><code>pipeline/__init__.py</code> exposes <code>process_transaction()</code> as a backward-compatible wrapper around <code>run_pipeline()</code>. <code>pipeline/run.py</code> implements the stages; <code>pipeline/pipeline_logger.py</code> handles stage logging and <code>read_pipeline_logs()</code> reads <code>pipeline_logs.txt</code>.</footer>
 </main>
 </body>
 </html>

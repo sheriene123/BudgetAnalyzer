@@ -300,3 +300,17 @@ class FlaskApiTests(unittest.TestCase):
             unavailable = self.client.get("/api/exchange-rate?from=USD&to=PHP")
         self.assertEqual(unavailable.status_code, 503)
         self.assertTrue(unavailable.is_json)
+
+    def test_identical_currencies_are_rejected_without_calling_service(self):
+        with self.client.session_transaction() as browser_session:
+            browser_session["user_id"] = self.user_id
+
+        with patch.object(application, "get_exchange_rate") as mocked:
+            response = self.client.get("/api/exchange-rate?from=USD&to=USD")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.get_json()["error"],
+            "Source and target currencies are the same. Please select a different target currency.",
+        )
+        mocked.assert_not_called()

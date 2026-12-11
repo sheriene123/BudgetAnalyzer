@@ -64,6 +64,27 @@
         <h2>Add expense</h2>
         <p class="income-subtitle">Enter the details of your transaction.</p>
 
+        <div
+            id="expense-budget-warning"
+            class="expense-budget-warning {% if expense_budget.exceeded %}exceeded{% elif expense_budget.warning %}warning{% endif %}"
+            role="status"
+            aria-live="polite"
+            data-budget-preview-url="{{ url_for('expense_budget_preview') }}"
+            data-limit="{{ expense_budget.limit }}"
+            data-spent="{{ expense_budget.spent }}"
+            data-remaining="{{ expense_budget.remaining }}"
+        >
+            {% if expense_budget.limit <= 0 %}
+                No overall monthly limit is set for {{ expense_budget.month }}.
+            {% elif expense_budget.exceeded %}
+                This month’s spending has reached or exceeded the limit. Remaining: ₱{{ "{:,.2f}".format(expense_budget.remaining) }}.
+            {% elif expense_budget.warning %}
+                Budget warning: {{ "{:.1f}".format(expense_budget.percentage) }}% used. Remaining: ₱{{ "{:,.2f}".format(expense_budget.remaining) }}.
+            {% else %}
+                Remaining this month: ₱{{ "{:,.2f}".format(expense_budget.remaining) }}.
+            {% endif %}
+        </div>
+
         <form action="/expenses" method="POST" class="income-form">
 
             <div class="income-field">
@@ -81,6 +102,7 @@
                 <input
                     type="number"
                     name="amount"
+                    id="expense-amount"
                     placeholder="0.00"
                     min="0"
                     step="0.01"
@@ -106,6 +128,7 @@
                 <input
                     type="date"
                     name="date"
+                    id="expense-date"
                     value="{{ today_date }}"
                     required
                 >
@@ -230,6 +253,87 @@
     </section>
 
 </div>
+
+<script>
+    const expenseAmount = document.getElementById("expense-amount");
+    const expenseDate = document.getElementById("expense-date");
+    const budgetWarning = document.getElementById("expense-budget-warning");
+    const budgetPreviewUrl = budgetWarning.dataset.budgetPreviewUrl;
+
+    let budgetPreview = {
+        limit: Number(budgetWarning.dataset.limit),
+        spent: Number(budgetWarning.dataset.spent),
+        remaining: Number(budgetWarning.dataset.remaining)
+    };
+
+    function updateExpenseBudgetWarning() {
+        const limit = budgetPreview.limit;
+        const spent = budgetPreview.spent;
+        const amount = Number(expenseAmount.value);
+
+        budgetWarning.classList.remove("warning", "exceeded");
+
+        if (limit <= 0) {
+            budgetWarning.textContent =
+                "No overall monthly limit is set for " + expenseDate.value.slice(0, 7) + ".";
+            return;
+        }
+
+        const projected = spent + (Number.isFinite(amount) && amount > 0 ? amount : 0);
+        const remaining = limit - spent;
+
+        if (projected >= limit) {
+            budgetWarning.classList.add("exceeded");
+            const overage = Math.max(projected - limit, 0);
+            budgetWarning.textContent = amount > remaining
+                ? "Warning: this expense exceeds the remaining budget by ₱" +
+                    overage.toLocaleString("en-PH", {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
+                    ". You may still proceed if you choose."
+                : "Warning: this expense would reach the monthly spending limit. You may still proceed if you choose.";
+        } else if (projected >= limit * 0.8) {
+            budgetWarning.classList.add("warning");
+            budgetWarning.textContent =
+                "Budget warning: this expense would use " +
+                (projected / limit * 100).toFixed(1) +
+                "% of the monthly limit. Remaining after entry: ₱" +
+                (limit - projected).toLocaleString("en-PH", {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
+                ".";
+        } else {
+            budgetWarning.textContent =
+                "Remaining this month: ₱" +
+                remaining.toLocaleString("en-PH", {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
+                ".";
+        }
+    }
+
+    async function refreshExpenseBudgetPreview() {
+        const month = expenseDate.value.slice(0, 7);
+        if (month.length !== 7) {
+            return;
+        }
+
+        budgetWarning.textContent = "Checking the budget for " + month + "...";
+        try {
+            const response = await fetch(
+                budgetPreviewUrl + "?month=" + encodeURIComponent(month),
+                {headers: {"Accept": "application/json"}}
+            );
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to check the monthly budget.");
+            }
+            budgetPreview = data;
+            updateExpenseBudgetWarning();
+        } catch (error) {
+            budgetWarning.classList.remove("warning", "exceeded");
+            budgetWarning.textContent =
+                "Budget preview is temporarily unavailable. The expense form is still available.";
+        }
+    }
+
+    expenseAmount.addEventListener("input", updateExpenseBudgetWarning);
+    expenseDate.addEventListener("change", refreshExpenseBudgetPreview);
+</script>
 
 </body>
 </html>

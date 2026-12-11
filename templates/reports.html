@@ -82,8 +82,8 @@
                 <small>Income columns: source, amount, category, date. Expense columns: name, amount, category, date.</small>
             </form>
             <div class="report-export-actions">
-                <a class="primary-btn" href="{{ url_for('export_transactions_csv', transaction_type='income') }}">Export Income CSV</a>
-                <a class="primary-btn" href="{{ url_for('export_transactions_csv', transaction_type='expenses') }}">Export Expenses CSV</a>
+                <a class="primary-btn" href="{{ url_for('export_transactions_excel', transaction_type='income') }}">Export Income</a>
+                <a class="primary-btn" href="{{ url_for('export_transactions_excel', transaction_type='expenses') }}">Export Expenses</a>
             </div>
         </section>
 

@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request, redirect, session, flash, url_for, jsonify, g, make_response
+from flask import Flask, render_template, request, redirect, session, flash, url_for, jsonify, g, make_response, send_file
 import csv
 import io
 import sqlite3
@@ -11,6 +11,8 @@ import secrets
 import time
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from pipeline import process_transaction, TransactionError, read_pipeline_logs, log_pipeline
 from services.currency_service import get_exchange_rate, CurrencyAPIError
 
@@ -91,7 +93,7 @@ def recursive_sum(amounts, index=0):
 @app.before_request
 def require_login():
 
-    allowed_pages = ["login", "register", "static"]
+    allowed_pages = ["login", "register", "ui_comparison", "static"]
 
     if request.endpoint in allowed_pages:
         return
@@ -285,6 +287,11 @@ def register():
     return render_template("register.html")
 
 # LOGIN--------------------------------------
+
+@app.route("/ui-comparison")
+def ui_comparison():
+    return render_template("ui_comparison.html")
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -789,6 +796,54 @@ def edit_income(income_id):
 
 
 # EXPENSES--------------------------------------------------------------------
+def monthly_spending_status(connection, user_id, month):
+    limit_row = connection.execute(
+        """SELECT amount FROM monthly_limits
+        WHERE user_id = ? AND month = ?""",
+        (user_id, month)
+    ).fetchone()
+    limit = float(limit_row[0]) if limit_row else 0.0
+
+    spent_row = connection.execute(
+        """SELECT SUM(amount) FROM expenses
+        WHERE user_id = ? AND substr(date, 1, 7) = ?""",
+        (user_id, month)
+    ).fetchone()
+    spent = float(spent_row[0] or 0)
+    remaining = limit - spent
+    percentage = (spent / limit * 100) if limit else 0.0
+
+    return {
+        "month": month,
+        "limit": limit,
+        "spent": spent,
+        "remaining": remaining,
+        "percentage": percentage,
+        "warning": limit > 0 and percentage >= 80 and percentage < 100,
+        "exceeded": limit > 0 and percentage >= 100
+    }
+
+
+@app.route("/expenses/budget-preview")
+def expense_budget_preview():
+    month = request.args.get("month", "")
+    try:
+        if (
+            len(month) != 7
+            or date.fromisoformat(month + "-01").strftime("%Y-%m") != month
+        ):
+            raise ValueError()
+    except ValueError:
+        return jsonify({"error": "Choose a valid expense month."}), 400
+
+    conn = connect_db()
+    try:
+        status = monthly_spending_status(conn, session["user_id"], month)
+        return jsonify(status)
+    finally:
+        conn.close()
+
+
 @app.route("/expenses", methods=["GET", "POST"])
 def expenses():
 
@@ -849,13 +904,18 @@ def expenses():
         (user_id, selected_month)
     ).fetchall()
 
+    today_date = date.today().isoformat()
+    expense_budget = monthly_spending_status(
+        conn, user_id, today_date[:7]
+    )
     conn.close()
 
     return render_template(
         "expenses.html",
         records=records,
         selected_month=selected_month,
-        today_date=date.today().isoformat()
+        today_date=today_date,
+        expense_budget=expense_budget
     )
 
 
@@ -1469,6 +1529,105 @@ def export_transactions_csv(transaction_type):
     return response
 
 
+@app.route("/reports/export/<transaction_type>.xlsx")
+def export_transactions_excel(transaction_type):
+
+    if transaction_type not in ("income", "expenses"):
+        return "Unknown export type.", 404
+
+    conn = connect_db()
+    user_id = session["user_id"]
+    if transaction_type == "income":
+        rows = conn.execute(
+            """SELECT source, amount, category, date FROM income
+            WHERE user_id = ? ORDER BY date, id""",
+            (user_id,)
+        ).fetchall()
+        headers = ("Source", "Amount", "Category", "Date")
+        sheet_title = "Income"
+    else:
+        rows = conn.execute(
+            """SELECT name, amount, category, date FROM expenses
+            WHERE user_id = ? ORDER BY date, id""",
+            (user_id,)
+        ).fetchall()
+        headers = ("Name", "Amount", "Category", "Date")
+        sheet_title = "Expenses"
+    conn.close()
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = sheet_title
+    worksheet.append(headers)
+
+    header_fill = PatternFill("solid", fgColor="D9D9D9")
+    header_font = Font(bold=True, color="1F2937")
+    thin_gray = Side(style="thin", color="DCE2EB")
+    cell_border = Border(
+        left=thin_gray, right=thin_gray, top=thin_gray, bottom=thin_gray
+    )
+
+    for cell in worksheet[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = cell_border
+
+    for name, amount, category, transaction_date in rows:
+        try:
+            excel_date = date.fromisoformat(transaction_date)
+        except (TypeError, ValueError):
+            excel_date = transaction_date
+        worksheet.append((name, amount, category, excel_date))
+        row_number = worksheet.max_row
+        # Transaction labels are text, even if they begin with a formula marker.
+        worksheet.cell(row=row_number, column=1).data_type = "s"
+        worksheet.cell(row=row_number, column=3).data_type = "s"
+        worksheet.cell(row=row_number, column=2).number_format = '"₱"#,##0.00'
+        if isinstance(excel_date, date):
+            worksheet.cell(row=row_number, column=4).number_format = "mm/dd/yyyy"
+        row_fill = PatternFill("solid", fgColor="F2F2F2")
+        for cell in worksheet[row_number]:
+            cell.fill = row_fill
+            cell.border = cell_border
+            cell.alignment = Alignment(
+                horizontal="center", vertical="center", wrap_text=True
+            )
+
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+
+    def displayed_cell_value(cell):
+        if cell.value is None:
+            return ""
+        if cell.column == 2 and cell.row > 1:
+            return f"₱{cell.value:,.2f}"
+        if cell.column == 4 and isinstance(cell.value, date):
+            return cell.value.strftime("%m/%d/%Y")
+        return str(cell.value)
+
+    for column_cells in worksheet.columns:
+        column_letter = column_cells[0].column_letter
+        content_width = max(
+            len(displayed_cell_value(cell))
+            for cell in column_cells
+        )
+        worksheet.column_dimensions[column_letter].width = max(
+            min(content_width + 2, 255), 12
+        )
+
+    output = io.BytesIO()
+    workbook.save(output)
+    output.seek(0)
+
+    return send_file(
+        output,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name=f"mybudget_{transaction_type}.xlsx"
+    )
+
+
 # REST API: Income, Expenses, and Budget
 # These routes intentionally remain separate from the existing HTML routes.
 API_RESOURCES = {
@@ -1720,6 +1879,11 @@ def exchange_rate():
 
     if from_currency not in allowed_currencies or to_currency not in allowed_currencies:
         return jsonify({"error": "Invalid currency selected."}), 400
+
+    if from_currency == to_currency:
+        return jsonify({
+            "error": "Source and target currencies are the same. Please select a different target currency."
+        }), 400
 
     try:
         rate = get_exchange_rate(from_currency, to_currency)

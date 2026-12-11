@@ -473,57 +473,56 @@ header p {
 }
 
 /* SYSTEM ARCHITECTURE PAGE */
-.architecture-page { max-width: 1500px; }
-.architecture-header { margin-bottom: 22px; }
-.architecture-eyebrow { color: #294cdb !important; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 8px; }
-.architecture-header h1 { color: #17243a; font-size: 34px; margin-bottom: 8px; }
-.architecture-header p:last-child, .architecture-muted { color: #718096; line-height: 1.6; }
-.architecture-panel { min-width: 0; padding: 24px; margin-bottom: 20px; background: #fff; border: 1px solid #e6eaf0; border-radius: 16px; box-shadow: 0 4px 18px rgba(20,35,60,.03); }
-.architecture-panel h2 { color: #17243a; font-size: 19px; margin-bottom: 8px; }
-.architecture-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
-.architecture-section-heading p { color: #8792a3; font-size: 14px; }
-.architecture-legend { display: flex; flex-wrap: wrap; gap: 12px; color: #526078; font-size: 12px; }
-.architecture-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.status-dot.live { background: #15945b; }.status-dot.inactive { background: #8792a3; }.status-dot.simulated { background: #d79a20; }.status-dot.planned { background: #7860c8; }
-.architecture-stack { max-width: 920px; margin: auto; }
-.architecture-node { display: flex; align-items: center; gap: 15px; padding: 16px; border: 1px solid #e8edf4; border-radius: 12px; background: #fbfcfe; }
-.architecture-node h3, .architecture-external h3 { color: #17243a; font-size: 16px; margin-bottom: 5px; }
-.architecture-node p, .architecture-external p { color: #718096; font-size: 14px; line-height: 1.5; }
-.architecture-node > div { flex: 1; min-width: 0; }
-.architecture-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; background: #eaf0ff; color: #294cdb; font-size: 13px; font-weight: 700; border-radius: 11px; }
-.architecture-status { white-space: nowrap; padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-.architecture-status.live { color: #14764e; background: #e6f7ef; }.architecture-status.inactive { color: #59677c; background: #edf0f5; }.architecture-status.planned { color: #674db0; background: #f0ebff; }
-.architecture-connector { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; color: #8792a3; font-size: 11px; text-align: center; }
-.architecture-connector b { color: #294cdb; font-size: 19px; }
-.architecture-external { max-width: 920px; margin: 20px auto 0; padding: 17px; border: 1px dashed #b9c7e7; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
-.architecture-external > div { display: flex; align-items: center; gap: 13px; }
-.architecture-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
-.architecture-grid .architecture-panel { margin-bottom: 0; }
-.pipeline-stages, .flow-line, .deployment-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
-.pipeline-stages span, .flow-line span, .deployment-flow span { padding: 9px 11px; color: #263b5e; background: #f0f4fb; border: 1px solid #e2e9f4; border-radius: 8px; font-size: 13px; font-weight: 600; }
-.pipeline-stages b, .flow-line b, .deployment-flow b { color: #294cdb; }
-.architecture-details { margin: 15px 0 0; padding-left: 20px; color: #526078; line-height: 1.65; font-size: 14px; }
-.architecture-details li + li { margin-top: 9px; }.architecture-details code, .architecture-node code, .architecture-external code { overflow-wrap: anywhere; }
-.architecture-footnote { margin-top: 12px; color: #8792a3; font-size: 12px; }
-.flow-title { margin: 19px 0 7px; color: #263b5e; font-size: 14px; }
-.flow-line { gap: 6px; margin: 10px 0; }.flow-line span { font-weight: 500; }
-.deployment-notice { margin-top: 15px; display: flex; align-items: center; gap: 9px; color: #526078; font-size: 14px; }
-.architecture-note { margin-top: 20px; padding: 18px 20px; border-left: 4px solid #294cdb; border-radius: 8px; background: #eaf0ff; color: #34445c; line-height: 1.6; font-size: 14px; }
-.architecture-footer { margin-top: 16px; color: #8792a3; font-size: 12px; }
-@media (max-width: 900px) { .architecture-grid { grid-template-columns: 1fr; } }
-@media (max-width: 600px) {
-    .architecture-page { padding: 18px 12px; }
-    .architecture-header h1 { font-size: 27px; }
-    .architecture-panel { padding: 17px; }
-    .architecture-section-heading { flex-direction: column; }
-    .architecture-node { align-items: flex-start; flex-wrap: wrap; }
-    .architecture-node > div { flex-basis: calc(100% - 60px); }
-    .architecture-node .architecture-status { margin-left: 55px; }
-    .architecture-external { align-items: flex-start; flex-direction: column; }
-    .pipeline-stages, .flow-line, .deployment-flow { gap: 6px; }
-    .pipeline-stages span, .flow-line span, .deployment-flow span { font-size: 12px; }
-}
+.architecture-page { max-width: 1500px; color: #e8edf6; background: #101722; min-height: 100vh; padding: 32px; }
+.architecture-header { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:22px; }
+.architecture-eyebrow { color:#7da2ff !important; font-size:11px; font-weight:700; letter-spacing:1.7px; margin-bottom:8px; }
+.architecture-header h1 { color:#f4f7fc; font-size:32px; margin-bottom:8px; }
+.architecture-header p:last-child,.architecture-muted { color:#9ba9bd; line-height:1.6; }
+.architecture-panel { min-width:0; padding:22px; margin-bottom:20px; background:#151f2c; border:1px solid #273548; border-radius:14px; box-shadow:0 8px 26px rgba(0,0,0,.13); }
+.architecture-panel h2 { color:#f0f4fb; font-size:18px; margin-bottom:6px; }
+.architecture-section-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:18px; }
+.architecture-section-heading p { color:#8797ad; font-size:13px; }
+.architecture-legend { display:flex; flex-wrap:wrap; gap:12px; color:#a9b5c6; font-size:11px; }
+.architecture-legend span { display:inline-flex; align-items:center; gap:6px; }
+.status-dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+.status-dot.live { background:#39c98a; }.status-dot.inactive { background:#8692a3; }.status-dot.simulated { background:#f1bd4b; }.status-dot.planned { background:#a78bfa; }
+.architecture-layers { display:flex; flex-direction:column; }
+.architecture-layer { display:grid; grid-template-columns:minmax(175px, .28fr) minmax(0, 1fr); gap:22px; align-items:center; padding:16px; background:#111a26; border:1px solid #2a394d; border-radius:11px; }
+.layer-label { display:flex; align-items:flex-start; gap:12px; min-width:0; }
+.layer-label h3 { color:#edf2fa; font-size:14px; margin:1px 0 5px; }
+.layer-label p { color:#8493a8; font-size:11px; line-height:1.5; }
+.layer-index { display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px; border:1px solid #354968; border-radius:8px; color:#8fb0ff; background:#1a2940; font-size:10px; font-weight:700; }
+.layer-components { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; min-width:0; }
+.component-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; min-height:66px; padding:11px 12px; border:1px solid #2b3b50; border-radius:9px; background:#182433; }
+.component-card strong { color:#e7edf7; font-size:11px; line-height:1.35; }
+.component-card small { color:#91a0b4; font-size:10px; line-height:1.45; overflow-wrap:anywhere; }
+.component-card a { color:#91b1ff; text-decoration:none; }
+.component-card code,.architecture-note code,.architecture-footer code { color:#bfd0ef; overflow-wrap:anywhere; }
+.architecture-status { white-space:nowrap; display:inline-flex; align-items:center; gap:5px; padding:4px 7px; border-radius:20px; font-size:9px; font-weight:700; }
+.architecture-status.live { color:#75e1ae; background:#16382f; border:1px solid #285743; }
+.architecture-status.inactive { color:#b2bdcc; background:#283241; border:1px solid #394658; }
+.architecture-status.planned { color:#c7b7ff; background:#30294b; border:1px solid #4b3f72; }
+.architecture-connector { min-height:34px; display:flex; align-items:center; justify-content:center; gap:12px; color:#8b9bb1; font-size:10px; letter-spacing:.15px; text-align:center; }
+.connector-line { height:1px; width:min(9%,70px); background:linear-gradient(90deg,transparent,#405674); }
+.connector-line:last-child { transform:rotate(180deg); }
+.external-connector { color:#d2b66c; }
+.external-layer { border-color:#55492d; background:#191b20; }
+.architecture-footnote { margin-top:13px; color:#8594a8; font-size:11px; }
+.architecture-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.architecture-grid .architecture-panel { margin-bottom:0; }
+.pipeline-stages,.flow-line,.deployment-flow { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:15px 0; }
+.pipeline-stages span,.flow-line span,.deployment-flow span { padding:8px 10px; color:#d4def0; background:#1b293a; border:1px solid #30425a; border-radius:7px; font-size:11px; font-weight:600; }
+.pipeline-stages b,.flow-line b,.deployment-flow b { color:#7fa3ff; font-size:11px; }
+.architecture-details { margin:14px 0 0; padding-left:19px; color:#a6b2c3; line-height:1.65; font-size:12px; }
+.architecture-details li+li { margin-top:8px; }
+.flow-title { margin:16px 0 7px; color:#dce5f4; font-size:12px; }
+.flow-line { gap:5px; margin:9px 0; }.flow-line span { font-weight:500; }
+.deployment-notice { margin-top:14px; display:flex; align-items:center; flex-wrap:wrap; gap:9px; color:#a6b2c3; font-size:12px; }
+.deployment-notice a { color:#91b1ff; overflow-wrap:anywhere; }
+.architecture-note { margin-top:19px; padding:16px 18px; border:1px solid #33445b; border-left:3px solid #769cff; border-radius:9px; background:#172232; color:#b5c1d1; line-height:1.65; font-size:12px; }
+.architecture-footer { margin-top:14px; color:#8291a6; font-size:11px; line-height:1.6; }
+@media (max-width:1000px) { .architecture-grid { grid-template-columns:1fr; } .architecture-layer { grid-template-columns:minmax(150px,.32fr) minmax(0,1fr); gap:15px; } }
+@media (max-width:700px) { .architecture-page { padding:20px 14px; } .architecture-header h1 { font-size:26px; } .architecture-header { flex-direction:column; } .architecture-section-heading { flex-direction:column; } .architecture-panel { padding:16px; } .architecture-layer { grid-template-columns:1fr; gap:13px; padding:13px; } .layer-components { grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); } .architecture-connector { font-size:9px; min-height:31px; } .connector-line { width:7%; } }
 
 @media (max-width: 560px) {
     .sidebar {
@@ -878,6 +877,29 @@ header p {
 .expense-negative {
     color: #263247 !important;
     font-weight: 600;
+}
+
+.expense-budget-warning {
+    margin: 0 0 20px;
+    padding: 13px 16px;
+    border: 1px solid #dbe5fb;
+    border-radius: 10px;
+    background: #edf2ff;
+    color: #34445c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.expense-budget-warning.warning {
+    border-color: #f1d38a;
+    background: #fff8e5;
+    color: #795b12;
+}
+
+.expense-budget-warning.exceeded {
+    border-color: #f3c5c2;
+    background: #fff0ef;
+    color: #a52c3b;
 }
 
 
